@@ -2535,6 +2535,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chat_reply => '回复';
 
   @override
+  String get chat_ack => 'Ack';
+
+  @override
   String get chat_resend => '重新发送';
 
   @override

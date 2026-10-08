@@ -1395,6 +1395,7 @@
   },
   "chat_receivedGif": "Received a GIF",
   "chat_reply": "Reply",
+  "chat_ack": "Ack",
   "chat_resend": "Resend",
   "chat_resendSelectedTitle": "Resend messages?",
   "chat_resendSelectedConfirm": "{count, plural, =1{Resend 1 selected outgoing message to this contact?} other{Resend {count} selected outgoing messages to this contact?}}",

@@ -2660,6 +2660,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chat_reply => 'Reply';
 
   @override
+  String get chat_ack => 'Ack';
+
+  @override
   String get chat_resend => 'Resend';
 
   @override

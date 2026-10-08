@@ -2674,6 +2674,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get chat_reply => 'Svara';
 
   @override
+  String get chat_ack => 'Ack';
+
+  @override
   String get chat_resend => 'Skicka igen';
 
   @override

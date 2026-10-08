@@ -8009,7 +8009,11 @@ class MeshCoreConnector extends ChangeNotifier {
         final packet = _parseRawPacket(frame.sublist(3));
         if (packet == null) break;
         _handleRxData(frame, packet);
-        _handleLogRxData(packet);
+        _handleLogRxData(
+          packet,
+          snr: frame[1].toSigned(8) / 4.0,
+          rssi: frame[2].toSigned(8),
+        );
         break;
       case respCodeChannelInfo:
         _handleChannelInfo(frame);
@@ -9083,6 +9087,7 @@ class MeshCoreConnector extends ChangeNotifier {
             status: message.status,
             pathLength: message.pathLength,
             pathBytes: message.pathBytes,
+            snr: message.snr,
           );
         }
       }
@@ -9209,11 +9214,10 @@ class MeshCoreConnector extends ChangeNotifier {
 
       // Companion radio layout:
       // [code][snr?][res?][res?][prefix x6][path_len][txt_type][timestamp x4][extra?][text...]
-      // double snr = 0;
+      double? snr;
       if (code == respCodeContactMsgRecvV3) {
-        // Older firmware layout with SNR as a signed byte after the code
-        // snr = reader.readInt8().toDouble() * 4; // SNR in dB, scaled by 4
-        reader.skipBytes(1); // Skip SNR byte
+        // SNR is a signed byte after the code, scaled by 4 (dB)
+        snr = reader.readInt8() / 4.0;
         reader.skipBytes(2); // Skip reserved bytes
       }
 
@@ -9279,6 +9283,7 @@ class MeshCoreConnector extends ChangeNotifier {
         status: MessageStatus.delivered,
         pathLength: pathLength == 0xFF ? null : (pathLength & 0x3F),
         pathBytes: Uint8List(0),
+        snr: snr,
         fourByteRoomContactKey: roomAuthorPrefix,
       );
     } catch (e) {
@@ -9742,6 +9747,8 @@ class MeshCoreConnector extends ChangeNotifier {
         pathLength: incoming.pathLength,
         pathHashWidth: incoming.pathHashWidth,
         pathBytes: incoming.pathBytes,
+        snr: incoming.snr,
+        rssi: incoming.rssi,
         channelIndex: slot,
         region: incoming.region,
       );
@@ -9852,7 +9859,11 @@ class MeshCoreConnector extends ChangeNotifier {
     return null;
   }
 
-  void _handleLogRxData(RawPacket packet) async {
+  void _handleLogRxData(
+    RawPacket packet, {
+    required double snr,
+    required int rssi,
+  }) async {
     try {
       if (packet.payloadType == _payloadTypeGroupData) {
         _handleImageEcho(packet);
@@ -9921,6 +9932,8 @@ class MeshCoreConnector extends ChangeNotifier {
             pathLength: packet.isFlood ? packet.hopCount : 0,
             pathHashWidth: packet.pathHashWidth,
             pathBytes: packet.pathBytes,
+            snr: snr,
+            rssi: rssi,
             channelIndex: slot,
             region: resolveTransportRegion(packet),
             packetHash: pktHash,
@@ -10708,6 +10721,8 @@ class MeshCoreConnector extends ChangeNotifier {
           pathHashWidth: message.pathHashWidth,
           pathBytes: message.pathBytes,
           pathVariants: message.pathVariants,
+          snr: message.snr,
+          rssi: message.rssi,
           channelIndex: message.channelIndex,
           region: message.region,
           messageId: message.messageId,
@@ -10755,6 +10770,8 @@ class MeshCoreConnector extends ChangeNotifier {
         pathHashWidth: existing.pathHashWidth ?? processedMessage.pathHashWidth,
         pathBytes: mergedPathBytes,
         pathVariants: mergedPathVariants,
+        snr: existing.snr ?? processedMessage.snr,
+        rssi: existing.rssi ?? processedMessage.rssi,
         region: existing.region ?? processedMessage.region,
         packetHash: existing.packetHash ?? processedMessage.packetHash,
         // Mark as sent when first repeat is heard

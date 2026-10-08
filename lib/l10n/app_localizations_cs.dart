@@ -2702,6 +2702,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get chat_reply => 'Odpovědět';
 
   @override
+  String get chat_ack => 'Ack';
+
+  @override
   String get chat_resend => 'Odeslat znovu';
 
   @override

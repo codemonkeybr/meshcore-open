@@ -2573,6 +2573,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get chat_reply => '답변';
 
   @override
+  String get chat_ack => 'Ack';
+
+  @override
   String get chat_resend => '다시 보내기';
 
   @override
