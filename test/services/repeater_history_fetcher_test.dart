@@ -310,7 +310,6 @@ void main() {
     expect(connector.statusRequests, 3);
     expect(result.steps[HistoryFetchStep.radio], HistoryStepState.done);
     final saved = history.cached(
-      deviceKey,
       TelemetryHistoryService.keyOf(node.publicKeyHex),
     );
     expect(saved.radio, hasLength(1));
