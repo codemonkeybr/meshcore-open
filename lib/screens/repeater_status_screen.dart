@@ -161,7 +161,6 @@ class _RepeaterStatusScreenState extends State<RepeaterStatusScreen> {
     final connector = Provider.of<MeshCoreConnector>(context, listen: false);
     unawaited(
       context.read<TelemetryHistoryService>().recordRadio(
-        TelemetryHistoryService.keyOf(connector.selfPublicKeyHex),
         TelemetryHistoryService.keyOf(widget.repeater.publicKeyHex),
         stats,
       ),

@@ -30,7 +30,6 @@ void main() {
   late InMemoryTelemetryHistoryStore store;
   late TelemetryHistoryService service;
 
-  const device = 'aabbccddee';
   const node = '1122334455';
 
   setUp(() {
@@ -40,8 +39,8 @@ void main() {
   });
 
   test('records a radio sample and serves it back', () async {
-    expect(await service.recordRadio(device, node, _stats()), isTrue);
-    final history = service.cached(device, node);
+    expect(await service.recordRadio(node, _stats()), isTrue);
+    final history = service.cached(node);
     expect(history.radio, hasLength(1));
     expect(history.radio.single.batteryMv, 4100);
     expect(history.radio.single.time, clock);
@@ -50,32 +49,26 @@ void main() {
   test(
     'passive recording is throttled to one per 15 minutes per kind',
     () async {
-      expect(await service.recordRadio(device, node, _stats()), isTrue);
+      expect(await service.recordRadio(node, _stats()), isTrue);
       clock = clock.add(const Duration(minutes: 14));
-      expect(await service.recordRadio(device, node, _stats()), isFalse);
+      expect(await service.recordRadio(node, _stats()), isFalse);
       clock = clock.add(const Duration(minutes: 1));
-      expect(await service.recordRadio(device, node, _stats()), isTrue);
-      expect(service.cached(device, node).radio, hasLength(2));
+      expect(await service.recordRadio(node, _stats()), isTrue);
+      expect(service.cached(node).radio, hasLength(2));
     },
   );
 
   test('force bypasses the throttle', () async {
-    await service.recordRadio(device, node, _stats());
-    expect(
-      await service.recordRadio(device, node, _stats(), force: true),
-      isTrue,
-    );
-    expect(service.cached(device, node).radio, hasLength(2));
+    await service.recordRadio(node, _stats());
+    expect(await service.recordRadio(node, _stats(), force: true), isTrue);
+    expect(service.cached(node).radio, hasLength(2));
   });
 
   test('each kind is throttled independently', () async {
-    await service.recordRadio(device, node, _stats());
+    await service.recordRadio(node, _stats());
+    expect(await service.recordSensors(node, {'1/temperature': 20}), isTrue);
     expect(
-      await service.recordSensors(device, node, {'1/temperature': 20}),
-      isTrue,
-    );
-    expect(
-      await service.recordNeighbors(device, node, const [
+      await service.recordNeighbors(node, const [
         NeighborReading(prefixHex: 'aabbccdd', snr: 5),
       ]),
       isTrue,
@@ -83,20 +76,17 @@ void main() {
   });
 
   test('nothing to save is not recorded', () async {
-    expect(await service.recordNeighbors(device, node, const []), isFalse);
-    expect(await service.recordSensors(device, node, const {}), isFalse);
-    expect(service.cached(device, node).isEmpty, isTrue);
+    expect(await service.recordNeighbors(node, const []), isFalse);
+    expect(await service.recordSensors(node, const {}), isFalse);
+    expect(service.cached(node).isEmpty, isTrue);
   });
 
-  test('history survives a restart and keeps radios separate', () async {
-    await service.recordRadio(device, node, _stats());
-    await service.recordRadio('ffffffffff', node, _stats(batteryMv: 3900));
+  test('history survives a restart', () async {
+    await service.recordRadio(node, _stats());
 
     final restarted = TelemetryHistoryService(store, now: () => clock);
-    final first = await restarted.load(device, node);
-    final second = await restarted.load('ffffffffff', node);
-    expect(first.radio.single.batteryMv, 4100);
-    expect(second.radio.single.batteryMv, 3900);
+    final loaded = await restarted.load(node);
+    expect(loaded.radio.single.batteryMv, 4100);
   });
 
   test('readings older than a year are dropped on load and removed', () async {
@@ -108,50 +98,50 @@ void main() {
       clock.subtract(const Duration(days: 10)),
       _stats(batteryMv: 4000),
     );
-    await store.appendLine(device, node, jsonEncode(old.toJson()));
-    await store.appendLine(device, node, jsonEncode(recent.toJson()));
+    await store.appendLine(node, jsonEncode(old.toJson()));
+    await store.appendLine(node, jsonEncode(recent.toJson()));
 
-    final history = await service.load(device, node);
+    final history = await service.load(node);
     expect(history.radio.map((s) => s.batteryMv), [4000]);
-    expect(await store.readLines(device, node), hasLength(1));
+    expect(await store.readLines(node), hasLength(1));
   });
 
   test('damaged lines are skipped without losing the rest', () async {
     final good = RadioSample.fromStats(clock, _stats());
-    await store.appendLine(device, node, 'not json at all');
-    await store.appendLine(device, node, '{"k":"r","t":"x"}');
-    await store.appendLine(device, node, '{"k":"zzz","t":1}');
-    await store.appendLine(device, node, jsonEncode(good.toJson()));
-    final history = await service.load(device, node);
+    await store.appendLine(node, 'not json at all');
+    await store.appendLine(node, '{"k":"r","t":"x"}');
+    await store.appendLine(node, '{"k":"zzz","t":1}');
+    await store.appendLine(node, jsonEncode(good.toJson()));
+    final history = await service.load(node);
     expect(history.radio, hasLength(1));
   });
 
   test('clear empties the history and storage', () async {
-    await service.recordRadio(device, node, _stats());
-    await service.clear(device, node);
-    expect(service.cached(device, node).isEmpty, isTrue);
-    expect(await store.readLines(device, node), isEmpty);
+    await service.recordRadio(node, _stats());
+    await service.clear(node);
+    expect(service.cached(node).isEmpty, isTrue);
+    expect(await store.readLines(node), isEmpty);
   });
 
   test('concurrent records are all kept, in order', () async {
     await Future.wait([
       for (var i = 0; i < 5; i++)
-        service.recordSensors(device, node, {
+        service.recordSensors(node, {
           '1/temperature': i.toDouble(),
         }, force: true),
     ]);
     final values = service
-        .cached(device, node)
+        .cached(node)
         .sensors
         .map((s) => s.values['1/temperature']);
     expect(values, [0, 1, 2, 3, 4]);
-    expect(await store.readLines(device, node), hasLength(5));
+    expect(await store.readLines(node), hasLength(5));
   });
 
   test('notifies listeners when something is saved', () async {
     var notifications = 0;
     service.addListener(() => notifications++);
-    await service.recordRadio(device, node, _stats());
+    await service.recordRadio(node, _stats());
     expect(notifications, greaterThan(0));
   });
 
