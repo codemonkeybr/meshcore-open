@@ -168,8 +168,6 @@ void main() {
         loginReplyGrace: Duration.zero,
       );
 
-  const deviceKey = 'aabbccddee';
-
   test(
     'with a saved password it logs in with it and records everything',
     () async {
@@ -183,7 +181,6 @@ void main() {
       expect(result.usedSavedPassword, isTrue);
       expect(connector.loginPasswords, ['hunter2']);
       final saved = history.cached(
-        deviceKey,
         TelemetryHistoryService.keyOf(node.publicKeyHex),
       );
       expect(saved.radio, hasLength(1));
@@ -218,9 +215,7 @@ void main() {
     expect(result.failure, HistoryFetchFailure.loginRejected);
     expect(result.usedSavedPassword, isFalse);
     expect(
-      history
-          .cached(deviceKey, TelemetryHistoryService.keyOf(node.publicKeyHex))
-          .isEmpty,
+      history.cached(TelemetryHistoryService.keyOf(node.publicKeyHex)).isEmpty,
       isTrue,
     );
   });
@@ -258,7 +253,6 @@ void main() {
     expect(result.steps[HistoryFetchStep.neighbors], HistoryStepState.failed);
     expect(result.steps[HistoryFetchStep.radio], HistoryStepState.done);
     final saved = history.cached(
-      deviceKey,
       TelemetryHistoryService.keyOf(node.publicKeyHex),
     );
     expect(saved.radio, hasLength(1));
@@ -287,7 +281,6 @@ void main() {
     expect(result.succeeded, isTrue);
     expect(result.steps.containsKey(HistoryFetchStep.neighbors), isFalse);
     final saved = history.cached(
-      deviceKey,
       TelemetryHistoryService.keyOf(node.publicKeyHex),
     );
     expect(saved.neighbors, isEmpty);
@@ -312,7 +305,6 @@ void main() {
     await fetcherFor(connector).fetch(node);
 
     final saved = history.cached(
-      deviceKey,
       TelemetryHistoryService.keyOf(node.publicKeyHex),
     );
     expect(saved.radio, hasLength(2));

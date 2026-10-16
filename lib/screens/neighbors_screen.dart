@@ -158,7 +158,6 @@ class _NeighborsScreenState extends State<NeighborsScreen> {
       }
       unawaited(
         context.read<TelemetryHistoryService>().recordNeighbors(
-          TelemetryHistoryService.keyOf(connector.selfPublicKeyHex),
           TelemetryHistoryService.keyOf(widget.repeater.publicKeyHex),
           [
             for (final n in parsedNeighbors)

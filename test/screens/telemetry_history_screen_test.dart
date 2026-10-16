@@ -136,7 +136,6 @@ void main() {
   late TelemetryHistoryService history;
   late _FakeConnector connector;
 
-  const device = 'aabbccddee';
   final node = TelemetryHistoryService.keyOf(_repeater.publicKeyHex);
 
   setUp(() async {
@@ -153,12 +152,10 @@ void main() {
     for (var i = 0; i < 6; i++) {
       final at = now.subtract(Duration(days: 5 - i));
       await store.appendLine(
-        device,
         node,
         jsonEncode(RadioSample.fromStats(at, _stats()).toJson()),
       );
       await store.appendLine(
-        device,
         node,
         jsonEncode(
           SensorSample(time: at, values: {'1/temperature': 18.0 + i}).toJson(),
@@ -168,7 +165,6 @@ void main() {
     for (var i = 0; i < 3; i++) {
       final at = now.subtract(Duration(days: 4 - i));
       await store.appendLine(
-        device,
         node,
         jsonEncode(
           NeighborSample(
@@ -204,7 +200,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(800, 3200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await seed();
-    await tester.runAsync(() => history.load(device, node));
+    await tester.runAsync(() => history.load(node));
 
     await tester.pumpWidget(_app(connector, history));
     await tester.pumpAndSettle();
@@ -227,7 +223,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(800, 3200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await seed();
-    await tester.runAsync(() => history.load(device, node));
+    await tester.runAsync(() => history.load(node));
     await tester.pumpWidget(_app(connector, history));
     await tester.pumpAndSettle();
 
@@ -290,7 +286,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(800, 3200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await seed();
-    await tester.runAsync(() => history.load(device, node));
+    await tester.runAsync(() => history.load(node));
     await tester.pumpWidget(_app(connector, history));
     await tester.pumpAndSettle();
 
@@ -307,6 +303,6 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text(l10n.history_emptyTitle), findsOneWidget);
-    expect(await store.readLines(device, node), isEmpty);
+    expect(await store.readLines(node), isEmpty);
   });
 }

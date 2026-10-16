@@ -26,12 +26,9 @@ class TelemetryHistoryService extends ChangeNotifier {
   TelemetryHistoryService(this._store, {DateTime Function()? now})
     : _now = now ?? DateTime.now;
 
-  /// The storage key for a public key: its first 10 hex characters, the same
-  /// scoping the other per-radio stores use.
+  /// The storage key for a public key: its first 10 hex characters.
   static String keyOf(String publicKeyHex) =>
       publicKeyHex.length > 10 ? publicKeyHex.substring(0, 10) : publicKeyHex;
-
-  String _id(String deviceKey, String nodeKey) => '$deviceKey/$nodeKey';
 
   /// Runs [action] after every earlier storage operation has finished, so
   /// concurrent records and loads cannot interleave.
@@ -42,25 +39,24 @@ class TelemetryHistoryService extends ChangeNotifier {
   }
 
   /// The saved history, or an empty one if nothing was loaded yet.
-  NodeHistory cached(String deviceKey, String nodeKey) =>
-      _cache[_id(deviceKey, nodeKey)] ?? const NodeHistory();
+  NodeHistory cached(String nodeKey) => _cache[nodeKey] ?? const NodeHistory();
 
   /// Loads a node's history from storage, dropping readings older than
   /// [retention]. Safe to call repeatedly.
-  Future<NodeHistory> load(String deviceKey, String nodeKey) {
+  Future<NodeHistory> load(String nodeKey) {
     return _serialized(() async {
-      final history = await _loadLocked(deviceKey, nodeKey);
+      final history = await _loadLocked(nodeKey);
       notifyListeners();
       return history;
     });
   }
 
-  Future<NodeHistory> _loadLocked(String deviceKey, String nodeKey) async {
-    final id = _id(deviceKey, nodeKey);
+  Future<NodeHistory> _loadLocked(String nodeKey) async {
+    final id = nodeKey;
     final cached = _cache[id];
     if (cached != null) return cached;
 
-    final lines = await _store.readLines(deviceKey, nodeKey);
+    final lines = await _store.readLines(nodeKey);
     final cutoff = _now().subtract(retention);
     final radio = <RadioSample>[];
     final neighbors = <NeighborSample>[];
@@ -107,7 +103,7 @@ class TelemetryHistoryService extends ChangeNotifier {
     }
 
     if (dropped) {
-      await _store.replaceLines(deviceKey, nodeKey, keptLines);
+      await _store.replaceLines(nodeKey, keptLines);
     }
     final history = NodeHistory(
       radio: radio,
@@ -125,18 +121,17 @@ class TelemetryHistoryService extends ChangeNotifier {
 
   /// Saves the radio statistics of a node. Returns false when throttled.
   Future<bool> recordRadio(
-    String deviceKey,
     String nodeKey,
     RemoteNodeStats stats, {
     bool force = false,
   }) {
     return _serialized(() async {
-      final history = await _loadLocked(deviceKey, nodeKey);
+      final history = await _loadLocked(nodeKey);
       final last = history.radio.isEmpty ? null : history.radio.last.time;
       if (_throttled(last, force: force)) return false;
       final sample = RadioSample.fromStats(_now(), stats);
-      await _store.appendLine(deviceKey, nodeKey, jsonEncode(sample.toJson()));
-      _cache[_id(deviceKey, nodeKey)] = NodeHistory(
+      await _store.appendLine(nodeKey, jsonEncode(sample.toJson()));
+      _cache[nodeKey] = NodeHistory(
         radio: [...history.radio, sample],
         neighbors: history.neighbors,
         sensors: history.sensors,
@@ -149,21 +144,20 @@ class TelemetryHistoryService extends ChangeNotifier {
   /// Saves the neighbor SNRs a repeater reported. Returns false when
   /// throttled or when there is nothing to save.
   Future<bool> recordNeighbors(
-    String deviceKey,
     String nodeKey,
     List<NeighborReading> readings, {
     bool force = false,
   }) {
     return _serialized(() async {
       if (readings.isEmpty) return false;
-      final history = await _loadLocked(deviceKey, nodeKey);
+      final history = await _loadLocked(nodeKey);
       final last = history.neighbors.isEmpty
           ? null
           : history.neighbors.last.time;
       if (_throttled(last, force: force)) return false;
       final sample = NeighborSample(time: _now(), readings: readings);
-      await _store.appendLine(deviceKey, nodeKey, jsonEncode(sample.toJson()));
-      _cache[_id(deviceKey, nodeKey)] = NodeHistory(
+      await _store.appendLine(nodeKey, jsonEncode(sample.toJson()));
+      _cache[nodeKey] = NodeHistory(
         radio: history.radio,
         neighbors: [...history.neighbors, sample],
         sensors: history.sensors,
@@ -176,19 +170,18 @@ class TelemetryHistoryService extends ChangeNotifier {
   /// Saves numeric sensor readings keyed `"<channel>/<name>"`. Returns false
   /// when throttled or when there is nothing to save.
   Future<bool> recordSensors(
-    String deviceKey,
     String nodeKey,
     Map<String, double> values, {
     bool force = false,
   }) {
     return _serialized(() async {
       if (values.isEmpty) return false;
-      final history = await _loadLocked(deviceKey, nodeKey);
+      final history = await _loadLocked(nodeKey);
       final last = history.sensors.isEmpty ? null : history.sensors.last.time;
       if (_throttled(last, force: force)) return false;
       final sample = SensorSample(time: _now(), values: values);
-      await _store.appendLine(deviceKey, nodeKey, jsonEncode(sample.toJson()));
-      _cache[_id(deviceKey, nodeKey)] = NodeHistory(
+      await _store.appendLine(nodeKey, jsonEncode(sample.toJson()));
+      _cache[nodeKey] = NodeHistory(
         radio: history.radio,
         neighbors: history.neighbors,
         sensors: [...history.sensors, sample],
@@ -199,10 +192,10 @@ class TelemetryHistoryService extends ChangeNotifier {
   }
 
   /// Deletes a node's saved history.
-  Future<void> clear(String deviceKey, String nodeKey) {
+  Future<void> clear(String nodeKey) {
     return _serialized(() async {
-      await _store.delete(deviceKey, nodeKey);
-      _cache[_id(deviceKey, nodeKey)] = const NodeHistory();
+      await _store.delete(nodeKey);
+      _cache[nodeKey] = const NodeHistory();
       notifyListeners();
     });
   }

@@ -49,19 +49,10 @@ class _TelemetryHistoryScreenState extends State<TelemetryHistoryScreen> {
   String get _nodeKey =>
       TelemetryHistoryService.keyOf(widget.contact.publicKeyHex);
 
-  String _deviceKey(MeshCoreConnector connector) =>
-      TelemetryHistoryService.keyOf(connector.selfPublicKeyHex);
-
   @override
   void initState() {
     super.initState();
-    final connector = context.read<MeshCoreConnector>();
-    unawaited(
-      context.read<TelemetryHistoryService>().load(
-        _deviceKey(connector),
-        _nodeKey,
-      ),
-    );
+    unawaited(context.read<TelemetryHistoryService>().load(_nodeKey));
   }
 
   Future<void> _refresh({String? password}) async {
@@ -115,7 +106,6 @@ class _TelemetryHistoryScreenState extends State<TelemetryHistoryScreen> {
 
   Future<void> _confirmClear() async {
     final l10n = context.l10n;
-    final connector = context.read<MeshCoreConnector>();
     final history = context.read<TelemetryHistoryService>();
     final confirmed = await showDialog<bool>(
       context: context,
@@ -138,7 +128,7 @@ class _TelemetryHistoryScreenState extends State<TelemetryHistoryScreen> {
       ),
     );
     if (confirmed != true) return;
-    await history.clear(_deviceKey(connector), _nodeKey);
+    await history.clear(_nodeKey);
   }
 
   @override
@@ -146,7 +136,7 @@ class _TelemetryHistoryScreenState extends State<TelemetryHistoryScreen> {
     final l10n = context.l10n;
     final connector = context.watch<MeshCoreConnector>();
     final historyService = context.watch<TelemetryHistoryService>();
-    final history = historyService.cached(_deviceKey(connector), _nodeKey);
+    final history = historyService.cached(_nodeKey);
     final canRefresh = connector.isConnected && !_fetching;
 
     return Scaffold(

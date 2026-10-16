@@ -120,7 +120,6 @@ class RepeaterHistoryFetcher {
     }
     progress(HistoryFetchStep.login, HistoryStepState.done);
 
-    final deviceKey = TelemetryHistoryService.keyOf(connector.selfPublicKeyHex);
     final nodeKey = TelemetryHistoryService.keyOf(current.publicKeyHex);
 
     var anyDone = false;
@@ -145,7 +144,7 @@ class RepeaterHistoryFetcher {
     await run(HistoryFetchStep.radio, () async {
       final stats = await _fetchRadio(current);
       if (stats == null) return false;
-      await history.recordRadio(deviceKey, nodeKey, stats, force: true);
+      await history.recordRadio(nodeKey, stats, force: true);
       return true;
     });
 
@@ -153,12 +152,7 @@ class RepeaterHistoryFetcher {
       await run(HistoryFetchStep.neighbors, () async {
         final readings = await _fetchNeighbors(current);
         if (readings == null) return false;
-        await history.recordNeighbors(
-          deviceKey,
-          nodeKey,
-          readings,
-          force: true,
-        );
+        await history.recordNeighbors(nodeKey, readings, force: true);
         return true;
       });
     }
@@ -166,7 +160,7 @@ class RepeaterHistoryFetcher {
     await run(HistoryFetchStep.sensors, () async {
       final values = await _fetchSensors(current);
       if (values == null) return false;
-      await history.recordSensors(deviceKey, nodeKey, values, force: true);
+      await history.recordSensors(nodeKey, values, force: true);
       return true;
     });
 

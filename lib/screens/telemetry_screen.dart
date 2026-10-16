@@ -197,10 +197,8 @@ class _TelemetryScreenState extends State<TelemetryScreen> {
     }
     if (!mounted) return;
     if (!widget.isSelf && widget.contact.type != advTypeChat) {
-      final connector = Provider.of<MeshCoreConnector>(context, listen: false);
       unawaited(
         context.read<TelemetryHistoryService>().recordSensors(
-          TelemetryHistoryService.keyOf(connector.selfPublicKeyHex),
           TelemetryHistoryService.keyOf(widget.contact.publicKeyHex),
           TelemetryHistoryService.sensorValuesFromLpp(parsedTelemetry),
         ),
