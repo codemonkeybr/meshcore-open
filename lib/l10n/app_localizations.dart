@@ -784,6 +784,108 @@ abstract class AppLocalizations {
   /// **'Notifications, messaging, and map preferences'**
   String get settings_appSettingsSubtitle;
 
+  /// No description provided for @settings_autoFetchHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto fetch history'**
+  String get settings_autoFetchHistory;
+
+  /// No description provided for @settings_autoFetchHistorySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeaters fetched when they advertise, and how it went'**
+  String get settings_autoFetchHistorySubtitle;
+
+  /// No description provided for @autoFetch_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto fetch history'**
+  String get autoFetch_title;
+
+  /// No description provided for @autoFetch_enabledCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto fetch is on for {count, plural, =1{1 repeater} other{{count} repeaters}}.'**
+  String autoFetch_enabledCount(int count);
+
+  /// No description provided for @autoFetch_enabledNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No repeaters are set to auto fetch. Turn it on from a repeater\'s history screen.'**
+  String get autoFetch_enabledNone;
+
+  /// No description provided for @autoFetch_totals.
+  ///
+  /// In en, this message translates to:
+  /// **'{passed} passed · {failed} failed'**
+  String autoFetch_totals(int passed, int failed);
+
+  /// No description provided for @autoFetch_emptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No automatic fetches yet'**
+  String get autoFetch_emptyTitle;
+
+  /// No description provided for @autoFetch_emptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When a repeater with auto fetch turned on advertises, the app logs in and gets new readings. Each attempt shows up here.'**
+  String get autoFetch_emptyBody;
+
+  /// No description provided for @autoFetch_clearLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear log'**
+  String get autoFetch_clearLog;
+
+  /// No description provided for @autoFetch_clearConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the log?'**
+  String get autoFetch_clearConfirmTitle;
+
+  /// No description provided for @autoFetch_clearConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes every entry from this list. Saved readings are not affected.'**
+  String get autoFetch_clearConfirmBody;
+
+  /// No description provided for @autoFetch_outcomeSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Readings saved'**
+  String get autoFetch_outcomeSuccess;
+
+  /// No description provided for @autoFetch_outcomePartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved, but some parts did not answer'**
+  String get autoFetch_outcomePartial;
+
+  /// No description provided for @autoFetch_outcomeLoginRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Login refused'**
+  String get autoFetch_outcomeLoginRejected;
+
+  /// No description provided for @autoFetch_outcomeLoginNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer to the login'**
+  String get autoFetch_outcomeLoginNoAnswer;
+
+  /// No description provided for @autoFetch_outcomeNoResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged in, but no answer to any request'**
+  String get autoFetch_outcomeNoResponse;
+
+  /// No description provided for @autoFetch_outcomeNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Radio was not connected'**
+  String get autoFetch_outcomeNotConnected;
+
   /// No description provided for @settings_nodeSettings.
   ///
   /// In en, this message translates to:
@@ -9573,6 +9675,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear history'**
   String get history_clear;
+
+  /// No description provided for @history_autoFetch.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto fetch on advert'**
+  String get history_autoFetch;
 
   /// No description provided for @history_clearConfirmTitle.
   ///
