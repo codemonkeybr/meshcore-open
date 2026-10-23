@@ -14,16 +14,14 @@ import 'telemetry_history_service.dart';
 ///
 /// A repeater is chosen from its history screen. When the companion radio
 /// reports an advert from a chosen repeater, a fetch is queued: one at a time,
-/// since each needs the radio for a login and several requests. A repeater is
-/// not fetched again within [minInterval] of its last attempt, whatever the
-/// outcome, so a repeater that advertises often (or keeps failing) does not
-/// keep the radio busy.
+/// since each needs the radio for a login and several requests. Every advert
+/// from a chosen repeater starts a fetch, except while that repeater is
+/// already waiting its turn or being fetched.
 ///
 /// Every attempt is logged. A fetch passes only when readings were saved
 /// after the login; a refused or unanswered login, or a repeater that answers
 /// none of the requests after it, is a failure.
 class AutoFetchHistoryService extends ChangeNotifier {
-  static const Duration minInterval = Duration(minutes: 30);
   static const int maxLogEntries = 300;
 
   final AutoFetchStore _store;
@@ -84,24 +82,15 @@ class AutoFetchHistoryService extends ChangeNotifier {
   }
 
   /// An advert from [publicKeyHex] arrived. Queues a fetch when the repeater
-  /// is chosen and was not fetched recently.
+  /// is chosen and not already queued.
   void onAdvert(String publicKeyHex) {
     final nodeKey = TelemetryHistoryService.keyOf(publicKeyHex);
     if (!_enabled.contains(nodeKey) || _queuedKeys.contains(nodeKey)) return;
-    if (_recentlyAttempted(nodeKey)) return;
     final contact = _findContact(publicKeyHex);
     if (contact == null) return;
     _queuedKeys.add(nodeKey);
     _queue.add(contact);
     unawaited(_drain());
-  }
-
-  bool _recentlyAttempted(String nodeKey) {
-    for (final e in _log.reversed) {
-      if (e.nodeKey != nodeKey) continue;
-      return _now().difference(e.time) < minInterval;
-    }
-    return false;
   }
 
   Future<void> _drain() async {

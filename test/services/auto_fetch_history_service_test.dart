@@ -169,31 +169,30 @@ void main() {
     expect(service.entries.single.outcome.isSuccess, isFalse);
   });
 
-  test('the same repeater is not fetched again within 30 minutes', () async {
+  test('every advert fetches again, whatever the last outcome', () async {
+    var passes = true;
+    fetchBehavior = (_) async => passes
+        ? _ok()
+        : const HistoryFetchResult(
+            failure: HistoryFetchFailure.noAnswer,
+            steps: {HistoryFetchStep.login: HistoryStepState.failed},
+          );
     final service = build();
     await service.setEnabled(key(auburn), true);
-    await advert(auburn);
-    clock = clock.add(const Duration(minutes: 29));
-    await advert(auburn);
-    expect(fetched, ['Auburn']);
 
-    clock = clock.add(const Duration(minutes: 2));
     await advert(auburn);
-    expect(fetched, ['Auburn', 'Auburn']);
-    expect(service.entries, hasLength(2));
-  });
+    await advert(auburn);
+    passes = false;
+    await advert(auburn);
+    await advert(auburn);
 
-  test('a failed attempt also waits out the interval', () async {
-    fetchBehavior = (_) async => const HistoryFetchResult(
-      failure: HistoryFetchFailure.noAnswer,
-      steps: {HistoryFetchStep.login: HistoryStepState.failed},
-    );
-    final service = build();
-    await service.setEnabled(key(auburn), true);
-    await advert(auburn);
-    clock = clock.add(const Duration(minutes: 5));
-    await advert(auburn);
-    expect(fetched, ['Auburn']);
+    expect(fetched, ['Auburn', 'Auburn', 'Auburn', 'Auburn']);
+    expect(service.entries.map((e) => e.outcome.isSuccess), [
+      false,
+      false,
+      true,
+      true,
+    ]);
   });
 
   test('fetches run one at a time, in the order the adverts came', () async {
