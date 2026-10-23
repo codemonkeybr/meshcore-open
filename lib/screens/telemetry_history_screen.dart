@@ -11,6 +11,7 @@ import '../models/app_settings.dart';
 import '../models/contact.dart';
 import '../models/telemetry_history.dart';
 import '../services/app_settings_service.dart';
+import '../services/auto_fetch_history_service.dart';
 import '../services/repeater_history_fetcher.dart';
 import '../services/telemetry_history_service.dart';
 import '../theme/mesh_theme.dart';
@@ -143,6 +144,9 @@ class _TelemetryHistoryScreenState extends State<TelemetryHistoryScreen> {
     final connector = context.watch<MeshCoreConnector>();
     final historyService = context.watch<TelemetryHistoryService>();
     final history = historyService.cached(_nodeKey);
+    final autoFetchOn = context.select<AutoFetchHistoryService, bool>(
+      (s) => s.isEnabled(_nodeKey),
+    );
     final canRefresh = connector.isConnected && !_fetching;
 
     return Scaffold(
@@ -180,8 +184,22 @@ class _TelemetryHistoryScreenState extends State<TelemetryHistoryScreen> {
           PopupMenuButton<String>(
             onSelected: (value) {
               if (value == 'clear') _confirmClear();
+              if (value == 'autofetch') {
+                unawaited(
+                  context.read<AutoFetchHistoryService>().setEnabled(
+                    _nodeKey,
+                    !autoFetchOn,
+                  ),
+                );
+              }
             },
             itemBuilder: (context) => [
+              if (!history.isEmpty || autoFetchOn)
+                CheckedPopupMenuItem(
+                  value: 'autofetch',
+                  checked: autoFetchOn,
+                  child: Text(l10n.history_autoFetch),
+                ),
               PopupMenuItem(
                 value: 'clear',
                 child: Text(

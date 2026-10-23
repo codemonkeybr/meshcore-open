@@ -185,6 +185,40 @@
   "settings_deviceInfo": "Device Info",
   "settings_appSettings": "App Settings",
   "settings_appSettingsSubtitle": "Notifications, messaging, and map preferences",
+  "settings_autoFetchHistory": "Auto fetch history",
+  "settings_autoFetchHistorySubtitle": "Repeaters fetched when they advertise, and how it went",
+  "autoFetch_title": "Auto fetch history",
+  "autoFetch_enabledCount": "Auto fetch is on for {count, plural, =1{1 repeater} other{{count} repeaters}}.",
+  "@autoFetch_enabledCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "autoFetch_enabledNone": "No repeaters are set to auto fetch. Turn it on from a repeater's history screen.",
+  "autoFetch_totals": "{passed} passed · {failed} failed",
+  "@autoFetch_totals": {
+    "placeholders": {
+      "passed": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "autoFetch_emptyTitle": "No automatic fetches yet",
+  "autoFetch_emptyBody": "When a repeater with auto fetch turned on advertises, the app logs in and gets new readings. Each attempt shows up here.",
+  "autoFetch_clearLog": "Clear log",
+  "autoFetch_clearConfirmTitle": "Clear the log?",
+  "autoFetch_clearConfirmBody": "Removes every entry from this list. Saved readings are not affected.",
+  "autoFetch_outcomeSuccess": "Readings saved",
+  "autoFetch_outcomePartial": "Saved, but some parts did not answer",
+  "autoFetch_outcomeLoginRejected": "Login refused",
+  "autoFetch_outcomeLoginNoAnswer": "No answer to the login",
+  "autoFetch_outcomeNoResponse": "Logged in, but no answer to any request",
+  "autoFetch_outcomeNotConnected": "Radio was not connected",
   "settings_nodeSettings": "Node Settings",
   "settings_nodeName": "Node Name",
   "settings_nodeNameNotSet": "Not set",
@@ -3261,6 +3295,7 @@
   "history_refresh": "Get new readings",
   "history_refreshNeedsConnection": "Connect your radio to get new readings",
   "history_clear": "Clear history",
+  "history_autoFetch": "Auto fetch on advert",
   "history_clearConfirmTitle": "Clear history?",
   "history_rangeWeek": "1W",
   "history_rangeMonth": "1M",

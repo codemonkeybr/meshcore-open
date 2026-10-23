@@ -17,6 +17,7 @@ import '../widgets/app_bar.dart';
 import '../helpers/snack_bar_builder.dart';
 import '../widgets/mesh_ui.dart';
 import 'app_settings_screen.dart';
+import 'auto_fetch_history_screen.dart';
 import 'app_debug_log_screen.dart';
 import 'ble_debug_log_screen.dart';
 import '../widgets/radio_stats_entry.dart';
@@ -129,6 +130,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     icon: Icons.settings_outlined,
                     title: l10n.settings_appSettings,
                     subtitle: l10n.settings_appSettingsSubtitle,
+                  ),
+                ),
+
+                MeshCard(
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const AutoFetchHistoryScreen(),
+                    ),
+                  ),
+                  child: _buildNavTileContent(
+                    context,
+                    icon: Icons.history,
+                    title: l10n.settings_autoFetchHistory,
+                    subtitle: l10n.settings_autoFetchHistorySubtitle,
                   ),
                 ),
 

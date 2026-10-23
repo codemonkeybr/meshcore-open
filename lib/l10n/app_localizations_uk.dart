@@ -383,6 +383,72 @@ class AppLocalizationsUk extends AppLocalizations {
       'Сповіщення, повідомлення та налаштування карти';
 
   @override
+  String get settings_autoFetchHistory => 'Auto fetch history';
+
+  @override
+  String get settings_autoFetchHistorySubtitle =>
+      'Repeaters fetched when they advertise, and how it went';
+
+  @override
+  String get autoFetch_title => 'Auto fetch history';
+
+  @override
+  String autoFetch_enabledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count repeaters',
+      one: '1 repeater',
+    );
+    return 'Auto fetch is on for $_temp0.';
+  }
+
+  @override
+  String get autoFetch_enabledNone =>
+      'No repeaters are set to auto fetch. Turn it on from a repeater\'s history screen.';
+
+  @override
+  String autoFetch_totals(int passed, int failed) {
+    return '$passed passed · $failed failed';
+  }
+
+  @override
+  String get autoFetch_emptyTitle => 'No automatic fetches yet';
+
+  @override
+  String get autoFetch_emptyBody =>
+      'When a repeater with auto fetch turned on advertises, the app logs in and gets new readings. Each attempt shows up here.';
+
+  @override
+  String get autoFetch_clearLog => 'Clear log';
+
+  @override
+  String get autoFetch_clearConfirmTitle => 'Clear the log?';
+
+  @override
+  String get autoFetch_clearConfirmBody =>
+      'Removes every entry from this list. Saved readings are not affected.';
+
+  @override
+  String get autoFetch_outcomeSuccess => 'Readings saved';
+
+  @override
+  String get autoFetch_outcomePartial => 'Saved, but some parts did not answer';
+
+  @override
+  String get autoFetch_outcomeLoginRejected => 'Login refused';
+
+  @override
+  String get autoFetch_outcomeLoginNoAnswer => 'No answer to the login';
+
+  @override
+  String get autoFetch_outcomeNoResponse =>
+      'Logged in, but no answer to any request';
+
+  @override
+  String get autoFetch_outcomeNotConnected => 'Radio was not connected';
+
+  @override
   String get settings_nodeSettings => 'Налаштування вузла';
 
   @override
@@ -5673,6 +5739,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get history_clear => 'Clear history';
+
+  @override
+  String get history_autoFetch => 'Auto fetch on advert';
 
   @override
   String get history_clearConfirmTitle => 'Clear history?';

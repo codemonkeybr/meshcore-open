@@ -14,7 +14,10 @@ import 'package:meshcore_open/models/remote_node_stats.dart';
 import 'package:meshcore_open/models/telemetry_history.dart';
 import 'package:meshcore_open/screens/telemetry_history_screen.dart';
 import 'package:meshcore_open/services/app_settings_service.dart';
+import 'package:meshcore_open/services/auto_fetch_history_service.dart';
+import 'package:meshcore_open/services/repeater_history_fetcher.dart';
 import 'package:meshcore_open/services/telemetry_history_service.dart';
+import 'package:meshcore_open/storage/auto_fetch_store.dart';
 import 'package:meshcore_open/storage/prefs_manager.dart';
 import 'package:meshcore_open/storage/telemetry_history_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -113,11 +116,24 @@ RemoteNodeStats _stats() => const RemoteNodeStats(
   floodDups: 2,
 );
 
-Widget _app(_FakeConnector connector, TelemetryHistoryService history) {
+AutoFetchHistoryService _autoFetch() => AutoFetchHistoryService(
+  store: AutoFetchStore(),
+  fetch: (_) async => const HistoryFetchResult(),
+  findContact: (_) => null,
+);
+
+Widget _app(
+  _FakeConnector connector,
+  TelemetryHistoryService history, [
+  AutoFetchHistoryService? autoFetch,
+]) {
   return MultiProvider(
     providers: [
       ChangeNotifierProvider<MeshCoreConnector>.value(value: connector),
       ChangeNotifierProvider<TelemetryHistoryService>.value(value: history),
+      ChangeNotifierProvider<AutoFetchHistoryService>.value(
+        value: autoFetch ?? _autoFetch(),
+      ),
       ChangeNotifierProvider<AppSettingsService>(
         create: (_) => AppSettingsService(),
       ),
@@ -304,5 +320,69 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(l10n.history_emptyTitle), findsOneWidget);
     expect(await store.readLines(node), isEmpty);
+  });
+
+  group('auto fetch menu item', () {
+    testWidgets('is offered once the node has history and turns on', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(800, 3200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await seed();
+      await tester.runAsync(() => history.load(node));
+      final autoFetch = _autoFetch();
+      await tester.pumpWidget(_app(connector, history, autoFetch));
+      await tester.pumpAndSettle();
+
+      final l10n = AppLocalizations.of(tester.element(find.byType(Scaffold)));
+      await tester.tap(find.byType(PopupMenuButton<String>));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.history_autoFetch), findsOneWidget);
+      expect(autoFetch.isEnabled(node), isFalse);
+
+      await tester.tap(find.byType(CheckedPopupMenuItem<String>));
+      await tester.pumpAndSettle();
+      expect(autoFetch.isEnabled(node), isTrue);
+
+      await tester.tap(find.byType(PopupMenuButton<String>));
+      await tester.pumpAndSettle();
+      final item = tester.widget<CheckedPopupMenuItem<String>>(
+        find.byType(CheckedPopupMenuItem<String>),
+      );
+      expect(item.checked, isTrue);
+
+      await tester.tap(find.byType(CheckedPopupMenuItem<String>));
+      await tester.pumpAndSettle();
+      expect(autoFetch.isEnabled(node), isFalse);
+    });
+
+    testWidgets('is not offered for a node with no history', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 3200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(_app(connector, history));
+      await tester.pumpAndSettle();
+
+      final l10n = AppLocalizations.of(tester.element(find.byType(Scaffold)));
+      await tester.tap(find.byType(PopupMenuButton<String>));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.history_autoFetch), findsNothing);
+      expect(find.text(l10n.history_clear), findsOneWidget);
+    });
+
+    testWidgets('stays offered when it is on, even with the history cleared', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(800, 3200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final autoFetch = _autoFetch();
+      await autoFetch.setEnabled(node, true);
+      await tester.pumpWidget(_app(connector, history, autoFetch));
+      await tester.pumpAndSettle();
+
+      final l10n = AppLocalizations.of(tester.element(find.byType(Scaffold)));
+      await tester.tap(find.byType(PopupMenuButton<String>));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.history_autoFetch), findsOneWidget);
+    });
   });
 }
