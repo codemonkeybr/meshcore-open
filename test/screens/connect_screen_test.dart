@@ -373,42 +373,18 @@ void main() {
     await _unmount(tester);
   });
 
-  group('Need a new node? banner', () {
-    setUp(() {
-      SharedPreferences.setMockInitialValues({
-        'node_banner_txt': 'v=1;on=1;url=https://example.com/node',
-        'node_banner_expires_ms': DateTime(2100).millisecondsSinceEpoch,
-      });
-      PrefsManager.reset();
+  testWidgets('never shows the affiliate banner, even with a cached link', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'node_banner_txt': 'v=1;on=1;url=https://example.com/node',
+      'node_banner_expires_ms': DateTime(2100).millisecondsSinceEpoch,
     });
-
-    testWidgets('Close keeps it hidden on every tab until the page closes', (
-      tester,
-    ) async {
-      await tester.runAsync(PrefsManager.initialize);
-      final connector = _FakeMeshCoreConnector();
-      await tester.pumpWidget(_buildTestApp(connector));
-
-      await _openConnectScreen(tester);
-      expect(find.text('Need a new node?'), findsOneWidget);
-
-      await tester.tap(find.byTooltip('Close'));
-      await tester.pumpAndSettle();
-      expect(find.text('Need a new node?'), findsNothing);
-
-      final tabs = ['TCP', 'Bluetooth'];
-      if (PlatformInfo.supportsUsbSerial) tabs.insert(0, 'USB');
-      for (final tab in tabs) {
-        await tester.tap(find.widgetWithText(Tab, tab));
-        await tester.pumpAndSettle();
-        expect(find.text('Need a new node?'), findsNothing);
-      }
-
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      await _openConnectScreen(tester);
-      expect(find.text('Need a new node?'), findsOneWidget);
-      await _unmount(tester);
-    });
+    PrefsManager.reset();
+    await tester.runAsync(PrefsManager.initialize);
+    await tester.pumpWidget(_buildTestApp(_FakeMeshCoreConnector()));
+    await _openConnectScreen(tester);
+    expect(find.text('Need a new node?'), findsNothing);
+    await _unmount(tester);
   });
 }
