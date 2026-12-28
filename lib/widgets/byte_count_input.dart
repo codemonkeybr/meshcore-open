@@ -164,11 +164,19 @@ class ByteCountedTextField extends StatelessWidget {
                 ),
               ],
               textCapitalization: textCapitalization,
-              spellCheckConfiguration: SpellCheckConfiguration(
-                // Underline only; corrections come from the keyboard.
-                spellCheckSuggestionsToolbarBuilder: (_, _) =>
-                    const SizedBox.shrink(),
-              ),
+              // Flutter asserts when enabled without a native spell checker,
+              // such as on desktop and web.
+              spellCheckConfiguration:
+                  !WidgetsBinding
+                      .instance
+                      .platformDispatcher
+                      .nativeSpellCheckServiceDefined
+                  ? const SpellCheckConfiguration.disabled()
+                  : SpellCheckConfiguration(
+                      // Underline only; corrections come from the keyboard.
+                      spellCheckSuggestionsToolbarBuilder: (_, _) =>
+                          const SizedBox.shrink(),
+                    ),
               decoration:
                   decoration ??
                   InputDecoration(
