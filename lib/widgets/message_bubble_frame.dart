@@ -97,6 +97,9 @@ class MessageBubbleFrame extends StatelessWidget {
   final bool isFailed;
   final bool isBookmarked;
 
+  /// Draws the border thicker and in amber: the message mentions the user.
+  final bool isMention;
+
   /// Tighter padding for media (GIF) content.
   final bool compact;
   final double maxWidth;
@@ -109,6 +112,7 @@ class MessageBubbleFrame extends StatelessWidget {
     required this.child,
     this.isFailed = false,
     this.isBookmarked = false,
+    this.isMention = false,
     this.compact = false,
   });
 
@@ -130,7 +134,9 @@ class MessageBubbleFrame extends StatelessWidget {
           decoration: BoxDecoration(
             color: colors.background,
             borderRadius: messageBubbleRadius(isOutgoing: isOutgoing),
-            border: Border.all(color: colors.border, width: 1),
+            border: isMention
+                ? Border.all(color: MeshPalette.warn, width: 2)
+                : Border.all(color: colors.border, width: 1),
           ),
           child: Padding(
             padding: isBookmarked

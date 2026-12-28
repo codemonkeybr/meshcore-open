@@ -1628,6 +1628,9 @@ class _ChannelChatScreenState extends State<ChannelChatScreen>
                     child: MessageBubbleFrame(
                       isOutgoing: isOutgoing,
                       isBookmarked: message.isBookmarked,
+                      isMention: context.read<MeshCoreConnector>().mentionsSelf(
+                        message,
+                      ),
                       compact: gifId != null,
                       maxWidth: constraints.maxWidth,
                       child: Column(

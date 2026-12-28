@@ -9617,6 +9617,12 @@ class MeshCoreConnector extends ChangeNotifier {
     }());
   }
 
+  /// Whether a received [message] mentions this radio's user, by the rule the
+  /// "mentions only" notifications use.
+  bool mentionsSelf(ChannelMessage message) =>
+      !message.isOutgoing &&
+      textMentionsName(message.originalText ?? message.text, _selfName);
+
   /// Whether [text] mentions [name], case-insensitively, as either
   /// `@[name]` (the reply/mention prefix the app sends) or a plain `@name`.
   /// The plain form needs a word boundary on both sides, so `@bobby` does
