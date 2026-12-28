@@ -101,13 +101,15 @@ class NodeInfoRow extends StatelessWidget {
 /// Repeater login, then the repeater hub on success.
 void showRepeaterLoginDialog(BuildContext context, Contact repeater) {
   if (!ensureRadioConnected(context)) return;
+  // The dialog is on the app's navigator, which may not be the caller's.
+  final navigator = Navigator.of(context);
   showDialog(
     context: context,
     builder: (context) => RepeaterLoginDialog(
       repeater: repeater,
       onLogin: (password, isAdmin) {
-        Navigator.push(
-          context,
+        if (!navigator.mounted) return;
+        navigator.push(
           MaterialPageRoute(
             builder: (context) => RepeaterHubScreen(
               repeater: repeater,
@@ -128,16 +130,18 @@ void showRoomLoginDialog(
   bool manage = false,
 }) {
   if (!ensureRadioConnected(context)) return;
+  // The dialog is on the app's navigator, which may not be the caller's.
+  final navigator = Navigator.of(context);
   showDialog(
     context: context,
     builder: (context) => RoomLoginDialog(
       room: room,
       onLogin: (password, isAdmin) {
+        if (!navigator.mounted) return;
         final connector = context.read<MeshCoreConnector>();
         final unread = connector.getUnreadCountForContactKey(room.publicKeyHex);
         connector.markContactRead(room.publicKeyHex);
-        Navigator.push(
-          context,
+        navigator.push(
           MaterialPageRoute(
             builder: (context) => manage
                 ? RepeaterHubScreen(

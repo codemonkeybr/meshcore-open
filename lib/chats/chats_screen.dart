@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../connector/meshcore_connector.dart';
 import '../connector/meshcore_protocol.dart';
 import '../helpers/snack_bar_builder.dart';
+import '../helpers/split_view_handoff.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n.dart';
 import '../models/channel.dart';
@@ -18,6 +19,9 @@ import '../screens/bookmarks_screen.dart';
 import '../screens/channel_chat_screen.dart';
 import '../screens/channels_screen.dart';
 import '../screens/chat_screen.dart';
+import '../screens/contacts_screen.dart';
+import '../screens/discovery_screen.dart';
+import '../screens/split_view_screen.dart';
 import '../services/app_settings_service.dart';
 import '../services/mcoimg/mcoimg_message_store.dart';
 import '../services/message_filter/message_filter_service.dart';
@@ -154,6 +158,13 @@ class _ChatsScreenState extends State<ChatsScreen>
       });
     }
 
+    if (usesSplitView(context)) {
+      return SplitViewScreen(
+        menu: _buildOverflowMenu(connector, split: true),
+        onChannelMenu: showChannelActions,
+      );
+    }
+
     final readOnly = isRadioReadOnly(connector);
     final searching = _query.trim().isNotEmpty;
     final contacts = connector.contactsDuringSync;
@@ -222,13 +233,52 @@ class _ChatsScreenState extends State<ChatsScreen>
     );
   }
 
-  Widget _buildOverflowMenu(MeshCoreConnector connector) {
+  /// [split] adds what the two-pane layout has no button or tab for.
+  Widget _buildOverflowMenu(MeshCoreConnector connector, {bool split = false}) {
     return PopupMenuButton<void>(
       tooltip: context.l10n.contacts_moreOptions,
       icon: const Icon(Icons.more_vert),
       // onTap handlers run after the menu closed, so they use the screen's
       // context, not the menu's.
       itemBuilder: (menuContext) => [
+        if (split) ...[
+          PopupMenuItem(
+            enabled: connector.isConnected,
+            onTap: _showNewSheet,
+            child: MeshMenuItemRow(
+              icon: Icons.add,
+              label: menuContext.l10n.chats_new,
+            ),
+          ),
+          PopupMenuItem(
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => const ContactsScreen()),
+            ),
+            child: MeshMenuItemRow(
+              icon: Icons.people_outline,
+              label: menuContext.l10n.contacts_title,
+            ),
+          ),
+          PopupMenuItem(
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => const DiscoveryScreen()),
+            ),
+            child: MeshMenuItemRow(
+              icon: Icons.person_add_rounded,
+              label: menuContext.l10n.discoveredContacts_Title,
+            ),
+          ),
+          PopupMenuItem(
+            enabled: connector.isConnected,
+            onTap: () => unawaited(connector.getChannels(force: true)),
+            child: MeshMenuItemRow(
+              icon: Icons.refresh,
+              label: menuContext.l10n.split_menuRefreshChannels,
+            ),
+          ),
+        ],
         PopupMenuItem(
           onTap: _openChannelManagement,
           child: MeshMenuItemRow(

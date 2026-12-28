@@ -13,6 +13,8 @@ import '../utils/radio_guard.dart';
 
 import '../connector/meshcore_connector.dart';
 import '../connector/meshcore_protocol.dart';
+import '../helpers/split_view_groups.dart';
+import '../helpers/split_view_handoff.dart';
 import '../helpers/ack_text.dart';
 import '../helpers/block_mute_contact.dart';
 import '../helpers/chat_jump.dart';
@@ -94,11 +96,15 @@ class ChatScreen extends StatefulWidget {
   /// Message to scroll to and highlight on opening, such as a search result.
   final String? initialMessageId;
 
+  /// Text to start the message box with.
+  final String initialDraft;
+
   const ChatScreen({
     super.key,
     required this.contact,
     this.initialUnreadCount = 0,
     this.initialMessageId,
+    this.initialDraft = '',
   });
 
   @override
@@ -204,6 +210,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    _textController.text = widget.initialDraft;
     WidgetsBinding.instance.addObserver(this);
     _textFieldFocusNode.addListener(_onTextFieldFocusChange);
     _scrollController.onScrollNearTop = _loadOlderMessages;
@@ -471,6 +478,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    handOffToSplitView(
+      context,
+      section: widget.contact.type == advTypeRoom
+          ? SplitSection.rooms
+          : SplitSection.companions,
+      contactKeyHex: widget.contact.publicKeyHex,
+      initialUnread: widget.initialUnreadCount,
+      messageId: widget.initialMessageId,
+      draft: () => _textController.text,
+    );
     return PopScope(
       canPop: !_searching && !_selecting,
       onPopInvokedWithResult: (didPop, _) {

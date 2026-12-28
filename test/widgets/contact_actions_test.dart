@@ -180,6 +180,7 @@ void main() {
     _l10n.routing_title,
     _l10n.contacts_pathTrace,
     _l10n.contact_telemetry,
+    if (type != advTypeChat) _l10n.history_contactMenu,
     _l10n.listFilter_addToFavorites,
     _l10n.contacts_ShareContact,
     _l10n.contacts_ShareContactZeroHop,
@@ -330,6 +331,7 @@ void main() {
         ContactActionId.info,
         ContactActionId.showOnMap,
         ContactActionId.routing,
+        ContactActionId.history,
       },
     );
     // Everything but muting and blocking, which are for people.

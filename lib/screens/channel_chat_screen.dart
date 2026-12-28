@@ -20,6 +20,8 @@ import '../games/chess/ui/chess_games_sheet.dart';
 import '../models/community.dart';
 import '../storage/community_store.dart';
 import '../utils/platform_info.dart';
+import '../helpers/split_view_groups.dart';
+import '../helpers/split_view_handoff.dart';
 import '../helpers/chat_jump.dart';
 import '../helpers/channel_sender_contact.dart';
 import '../helpers/hashtag_channel_join.dart';
@@ -175,11 +177,15 @@ class ChannelChatScreen extends StatefulWidget {
   /// Message to scroll to and highlight on opening, such as a search result.
   final String? initialMessageId;
 
+  /// Text to start the message box with.
+  final String initialDraft;
+
   const ChannelChatScreen({
     super.key,
     required this.channel,
     this.initialUnreadCount = 0,
     this.initialMessageId,
+    this.initialDraft = '',
   });
 
   @override
@@ -276,6 +282,7 @@ class _ChannelChatScreenState extends State<ChannelChatScreen>
   @override
   void initState() {
     super.initState();
+    _textController.text = widget.initialDraft;
     WidgetsBinding.instance.addObserver(this);
     _textFieldFocusNode.addListener(_onTextFieldFocusChange);
     _scrollController.onScrollNearTop = _loadOlderMessages;
@@ -943,6 +950,14 @@ class _ChannelChatScreenState extends State<ChannelChatScreen>
 
   @override
   Widget build(BuildContext context) {
+    handOffToSplitView(
+      context,
+      section: SplitSection.channels,
+      channelIndex: widget.channel.index,
+      initialUnread: widget.initialUnreadCount,
+      messageId: widget.initialMessageId,
+      draft: () => _textController.text,
+    );
     return PopScope(
       canPop: !_searching && !_selecting,
       onPopInvokedWithResult: (didPop, _) {

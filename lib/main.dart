@@ -18,6 +18,7 @@ import 'connector/meshcore_connector.dart';
 import 'services/auto_fetch_history_service.dart';
 import 'services/phone_location_follow_service.dart';
 import 'services/repeater_history_fetcher.dart';
+import 'services/split_view_state.dart';
 import 'services/telemetry_history_service.dart';
 import 'storage/auto_fetch_store.dart';
 import 'storage/telemetry_history_store_factory.dart';
@@ -629,6 +630,7 @@ class _MeshCoreAppState extends State<MeshCoreApp> with WidgetsBindingObserver {
         ChangeNotifierProvider.value(value: widget.chessService),
         ChangeNotifierProvider.value(value: widget.chatBackgroundService),
         ChangeNotifierProvider.value(value: widget.messageFilterService),
+        ChangeNotifierProvider(create: (_) => SplitViewState()),
         ChangeNotifierProvider.value(value: widget.telemetryHistoryService),
         ChangeNotifierProvider.value(value: widget.autoFetchHistoryService),
       ],
@@ -637,6 +639,7 @@ class _MeshCoreAppState extends State<MeshCoreApp> with WidgetsBindingObserver {
           final customTheme = settingsService.activeCustomTheme;
           return MaterialApp(
             navigatorKey: _navigatorKey,
+            navigatorObservers: [context.read<SplitViewState>().routes],
             title: 'MeshCore Open',
             debugShowCheckedModeBanner: false,
             localizationsDelegates: const [

@@ -11443,4 +11443,38 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_locationPhoneUnavailable =>
       'Location is off or permission was denied.';
+
+  @override
+  String get history_contactMenu => 'Telemetry history';
+
+  @override
+  String get split_title => 'MeshCore';
+
+  @override
+  String get split_sectionChannels => 'Channels';
+
+  @override
+  String get split_sectionCompanions => 'Companions';
+
+  @override
+  String get split_sectionRepeaters => 'Repeaters';
+
+  @override
+  String get split_sectionRooms => 'Rooms';
+
+  @override
+  String get split_searchHint => 'Search channels and contacts...';
+
+  @override
+  String get split_noMatches => 'No matches';
+
+  @override
+  String get split_emptyTitle => 'Pick something on the left';
+
+  @override
+  String get split_emptyBody =>
+      'Choose a channel, companion, repeater or room to open it here.';
+
+  @override
+  String get split_menuRefreshChannels => 'Refresh channels';
 }

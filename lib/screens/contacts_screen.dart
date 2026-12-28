@@ -37,6 +37,8 @@ import '../widgets/quick_switch_bar.dart';
 import '../widgets/right_click_menu_area.dart';
 import '../widgets/sync_progress_overlay.dart';
 import '../widgets/unread_badge.dart';
+import '../chats/chats_screen.dart';
+import '../helpers/split_view_handoff.dart';
 import '../helpers/snack_bar_builder.dart';
 import 'add_contact_screen.dart';
 import 'bookmarks_screen.dart';
@@ -191,6 +193,10 @@ class _ContactsScreenState extends State<ContactsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // As a main tab, a wide window shows the two-pane layout instead.
+    if (usesSplitView(context) && (ModalRoute.of(context)?.isFirst ?? false)) {
+      return const ChatsScreen();
+    }
     final connector = context.watch<MeshCoreConnector>();
 
     final readOnly = isRadioReadOnly(connector);

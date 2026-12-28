@@ -15,6 +15,7 @@ import '../models/contact.dart';
 import '../screens/chat_screen.dart';
 import '../screens/map_screen.dart';
 import '../screens/path_trace_map.dart';
+import '../screens/telemetry_history_screen.dart';
 import '../screens/telemetry_screen.dart';
 import '../services/app_settings_service.dart';
 import '../theme/mesh_theme.dart';
@@ -33,6 +34,7 @@ enum ContactActionId {
   routing,
   pathTrace,
   telemetry,
+  history,
   favorite,
   copy,
   shareByAdvert,
@@ -190,6 +192,20 @@ List<ContactAction> contactActions(
           ),
         ),
       ),
+      // Saved readings need no login.
+      if (isRepeater || isRoom)
+        action(
+          ContactActionId.history,
+          Icons.history,
+          l10n.history_contactMenu,
+          (context) => Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+              builder: (_) => TelemetryHistoryScreen(contact: contact),
+            ),
+          ),
+          needsRadio: false,
+        ),
       action(
         ContactActionId.favorite,
         contact.isFavorite ? Icons.star : Icons.star_border,
