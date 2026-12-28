@@ -86,6 +86,7 @@ dependencies:
   flutter_onnxruntime: ^1.8.3
   base32: ^2.2.0
   fl_chart: ^1.2.0
+  geolocator: ^14.1.2
 
 hooks:
   user_defines:

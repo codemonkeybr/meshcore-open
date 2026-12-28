@@ -11,6 +11,7 @@ import '../connector/meshcore_protocol.dart';
 import '../l10n/l10n.dart';
 import '../models/radio_settings.dart';
 import '../services/app_settings_service.dart';
+import '../services/phone_location_follow_service.dart';
 import '../services/app_debug_log_service.dart';
 import '../theme/mesh_theme.dart';
 import '../widgets/app_bar.dart';
@@ -953,6 +954,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final customVars = connector.currentCustomVars ?? {};
     final bool hasGPS = customVars.containsKey("gps");
     bool isGPSEnabled = customVars["gps"] == "1";
+    bool followPhone = settingsService.settings.followPhoneLocation;
 
     final currentInterval = settingsService.resolvedGpsIntervalSeconds(
       customVars,
@@ -992,6 +994,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   signed: true,
                 ),
               ),
+              if (PhoneLocationFollowService.isPhonePlatform) ...[
+                const SizedBox(height: 16),
+                FeatureToggleRow(
+                  title: l10n.settings_locationFollowPhone,
+                  subtitle: l10n.settings_locationFollowPhoneSubtitle,
+                  value: followPhone,
+                  onChanged: (value) async {
+                    if (value &&
+                        !await PhoneLocationFollowService.requestPermission()) {
+                      if (!context.mounted) return;
+                      showDismissibleSnackBar(
+                        context,
+                        content: Text(l10n.settings_locationPhoneUnavailable),
+                      );
+                      return;
+                    }
+                    setDialogState(() => followPhone = value);
+                    await settingsService.setFollowPhoneLocation(value);
+                  },
+                ),
+              ],
               if (hasGPS) ...[
                 const SizedBox(height: 16),
                 TextField(

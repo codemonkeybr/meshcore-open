@@ -1072,6 +1072,24 @@ abstract class AppLocalizations {
   /// **'Invalid latitude or longitude.'**
   String get settings_locationInvalid;
 
+  /// No description provided for @settings_locationFollowPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow phone location'**
+  String get settings_locationFollowPhone;
+
+  /// No description provided for @settings_locationFollowPhoneSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this node\'s position in step with your phone\'s GPS while the app is open.'**
+  String get settings_locationFollowPhoneSubtitle;
+
+  /// No description provided for @settings_locationPhoneUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is off or permission was denied.'**
+  String get settings_locationPhoneUnavailable;
+
   /// No description provided for @settings_locationGPSEnable.
   ///
   /// In en, this message translates to:

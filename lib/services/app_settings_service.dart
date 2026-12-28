@@ -166,6 +166,10 @@ class AppSettingsService extends ChangeNotifier {
     );
   }
 
+  Future<void> setFollowPhoneLocation(bool value) async {
+    await updateSettings(_settings.copyWith(followPhoneLocation: value));
+  }
+
   Future<void> setGpsIntervalSeconds(
     int value, {
     Future<void> Function(int value)? writeToDevice,

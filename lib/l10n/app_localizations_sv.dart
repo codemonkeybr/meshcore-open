@@ -547,6 +547,17 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settings_locationInvalid => 'Ogiltig latitud eller longitud.';
 
   @override
+  String get settings_locationFollowPhone => 'Follow phone location';
+
+  @override
+  String get settings_locationFollowPhoneSubtitle =>
+      'Keep this node\'s position in step with your phone\'s GPS while the app is open.';
+
+  @override
+  String get settings_locationPhoneUnavailable =>
+      'Location is off or permission was denied.';
+
+  @override
   String get settings_locationGPSEnable => 'Aktivera GPS';
 
   @override
