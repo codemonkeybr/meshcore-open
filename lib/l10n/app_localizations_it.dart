@@ -11464,4 +11464,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String history_sectionNeighborsCount(int count) {
     return 'Neighbors · $count';
   }
+
+  @override
+  String get settings_locationFollowPhone => 'Follow phone location';
+
+  @override
+  String get settings_locationFollowPhoneSubtitle =>
+      'Keep this node\'s position in step with your phone\'s GPS while the app is open.';
+
+  @override
+  String get settings_locationPhoneUnavailable =>
+      'Location is off or permission was denied.';
 }

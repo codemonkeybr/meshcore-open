@@ -16,6 +16,7 @@ import 'utils/platform_info.dart';
 
 import 'connector/meshcore_connector.dart';
 import 'services/auto_fetch_history_service.dart';
+import 'services/phone_location_follow_service.dart';
 import 'services/repeater_history_fetcher.dart';
 import 'services/telemetry_history_service.dart';
 import 'storage/auto_fetch_store.dart';
@@ -268,9 +269,18 @@ void main() async {
         .firstOrNull,
   )..listenTo(connector.contactAdverts);
 
+  final phoneLocationFollowService = PhoneLocationFollowService(
+    enabled: () => appSettingsService.settings.followPhoneLocation,
+    connected: () => connector.isConnected && connector.selfPublicKey != null,
+    send: connector.updateNodeLocation,
+  );
+  appSettingsService.addListener(phoneLocationFollowService.refresh);
+  connector.addListener(phoneLocationFollowService.refresh);
+
   runApp(
     MeshCoreApp(
       connector: connector,
+      phoneLocationFollowService: phoneLocationFollowService,
       telemetryHistoryService: telemetryHistoryService,
       autoFetchHistoryService: autoFetchHistoryService,
       retryService: retryService,
@@ -454,6 +464,7 @@ SOFTWARE.
 
 class MeshCoreApp extends StatefulWidget {
   final MeshCoreConnector connector;
+  final PhoneLocationFollowService phoneLocationFollowService;
   final TelemetryHistoryService telemetryHistoryService;
   final AutoFetchHistoryService autoFetchHistoryService;
   final MessageRetryService retryService;
@@ -479,6 +490,7 @@ class MeshCoreApp extends StatefulWidget {
   const MeshCoreApp({
     super.key,
     required this.connector,
+    required this.phoneLocationFollowService,
     required this.telemetryHistoryService,
     required this.autoFetchHistoryService,
     required this.retryService,
@@ -543,6 +555,7 @@ class _MeshCoreAppState extends State<MeshCoreApp> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    widget.phoneLocationFollowService.dispose();
     _notificationNavigator.dispose();
     _imageSweepTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
@@ -554,9 +567,11 @@ class _MeshCoreAppState extends State<MeshCoreApp> with WidgetsBindingObserver {
     super.didChangeAppLifecycleState(state);
     // `inactive` is still on screen (iOS Control Center, a call banner, a Face
     // ID prompt), so it must not cancel a decode and mark the image corrupt.
-    widget.receivedImageStore.setForeground(
-      state == AppLifecycleState.resumed || state == AppLifecycleState.inactive,
-    );
+    final onScreen =
+        state == AppLifecycleState.resumed ||
+        state == AppLifecycleState.inactive;
+    widget.receivedImageStore.setForeground(onScreen);
+    widget.phoneLocationFollowService.setForeground(onScreen);
     // ~2.7 GiB resident in a backgrounded app is a low-memory-killer kill, so
     // unlike the translation stack the graph is dropped on background rather
     // than held until the radio disconnects. The store keeps its queue: the

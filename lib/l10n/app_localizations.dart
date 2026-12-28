@@ -18595,6 +18595,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Neighbors · {count}'**
   String history_sectionNeighborsCount(int count);
+
+  /// No description provided for @settings_locationFollowPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow phone location'**
+  String get settings_locationFollowPhone;
+
+  /// No description provided for @settings_locationFollowPhoneSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this node\'s position in step with your phone\'s GPS while the app is open.'**
+  String get settings_locationFollowPhoneSubtitle;
+
+  /// No description provided for @settings_locationPhoneUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is off or permission was denied.'**
+  String get settings_locationPhoneUnavailable;
 }
 
 class _AppLocalizationsDelegate

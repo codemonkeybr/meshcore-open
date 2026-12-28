@@ -35,6 +35,8 @@
 	<string>This app uses Bluetooth to communicate with MeshCore devices.</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
 	<string>This app uses Bluetooth to communicate with MeshCore devices.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>This app uses your phone's location to keep your node's position up to date.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>This app uses the camera to scan QR codes for joining communities.</string>
 	<key>NSLocalNetworkUsageDescription</key>

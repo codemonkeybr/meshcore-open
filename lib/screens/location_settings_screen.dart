@@ -7,6 +7,7 @@ import '../helpers/guessed_location_estimator.dart';
 import '../helpers/snack_bar_builder.dart';
 import '../l10n/l10n.dart';
 import '../services/app_settings_service.dart';
+import '../services/phone_location_follow_service.dart';
 import '../widgets/mesh_nav_tile.dart';
 import '../widgets/mesh_ui.dart';
 import '../widgets/unsaved_changes_guard.dart';
@@ -111,6 +112,46 @@ class _LocationSettingsScreenState extends State<LocationSettingsScreen> {
     });
   }
 
+  /// The phone sets the coordinates, so the fields here are not sent.
+  bool get _followsPhone =>
+      PhoneLocationFollowService.isPhonePlatform &&
+      context.read<AppSettingsService>().settings.followPhoneLocation;
+
+  /// Applied at once: it is an app setting, not a radio one.
+  Future<void> _setFollowPhone(bool value) async {
+    final settingsService = context.read<AppSettingsService>();
+    if (value && !await PhoneLocationFollowService.requestPermission()) {
+      if (!mounted) return;
+      showDismissibleSnackBar(
+        context,
+        content: Text(context.l10n.settings_locationPhoneUnavailable),
+      );
+      return;
+    }
+    await settingsService.setFollowPhoneLocation(value);
+    if (!mounted) return;
+    final connector = context.read<MeshCoreConnector>();
+    setState(() {
+      // Drops unsaved coordinates, and shows where the phone left the node.
+      _deviceLatitude = connector.selfLatitude;
+      _deviceLongitude = connector.selfLongitude;
+      _latController.text = _hasLocation
+          ? _deviceLatitude!.toStringAsFixed(6)
+          : '';
+      _lonController.text = _hasLocation
+          ? _deviceLongitude!.toStringAsFixed(6)
+          : '';
+      _latError = null;
+      _lonError = null;
+      _savedForm = (
+        latitude: _latController.text,
+        longitude: _lonController.text,
+        interval: _savedForm.interval,
+        gpsEnabled: _savedForm.gpsEnabled,
+      );
+    });
+  }
+
   /// Validates all fields, then sends GPS (if changed), interval and location.
   Future<bool> _save() async {
     final l10n = context.l10n;
@@ -134,7 +175,9 @@ class _LocationSettingsScreenState extends State<LocationSettingsScreen> {
     String? latError;
     String? lonError;
     var clearsLocation = false;
-    if (latText.isEmpty && lonText.isEmpty) {
+    if (_followsPhone) {
+      // Left to the phone.
+    } else if (latText.isEmpty && lonText.isEmpty) {
       // Clearing both fields removes the location. Companion firmware has no
       // dedicated "clear" command: CMD_SET_ADVERT_LATLON with 0,0 restores
       // the factory default, which firmware and this app treat as unset.
@@ -224,6 +267,11 @@ class _LocationSettingsScreenState extends State<LocationSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final followsPhone = context.select<AppSettingsService, bool>(
+      (s) =>
+          PhoneLocationFollowService.isPhonePlatform &&
+          s.settings.followPhoneLocation,
+    );
     const coordinateKeyboard = TextInputType.numberWithOptions(
       decimal: true,
       signed: true,
@@ -247,6 +295,7 @@ class _LocationSettingsScreenState extends State<LocationSettingsScreen> {
                   children: [
                     TextField(
                       controller: _latController,
+                      enabled: !followsPhone,
                       onTapOutside: (_) => FocusScope.of(context).unfocus(),
                       onChanged: (_) => setState(() => _latError = null),
                       decoration: InputDecoration(
@@ -259,6 +308,7 @@ class _LocationSettingsScreenState extends State<LocationSettingsScreen> {
                     const SizedBox(height: 16),
                     TextField(
                       controller: _lonController,
+                      enabled: !followsPhone,
                       onTapOutside: (_) => FocusScope.of(context).unfocus(),
                       onChanged: (_) => setState(() => _lonError = null),
                       decoration: InputDecoration(
@@ -277,8 +327,22 @@ class _LocationSettingsScreenState extends State<LocationSettingsScreen> {
               MeshNavTile(
                 icon: Icons.map_outlined,
                 title: l10n.location_pickOnMap,
-                onTap: _pickOnMap,
+                onTap: followsPhone ? null : _pickOnMap,
               ),
+              if (PhoneLocationFollowService.isPhonePlatform) ...[
+                const Divider(height: 1, indent: 16),
+                SwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
+                  secondary: const Icon(Icons.my_location, size: 24),
+                  title: Text(l10n.settings_locationFollowPhone),
+                  subtitle: Text(l10n.settings_locationFollowPhoneSubtitle),
+                  value: followsPhone,
+                  onChanged: _setFollowPhone,
+                ),
+              ],
             ],
           ),
         ),

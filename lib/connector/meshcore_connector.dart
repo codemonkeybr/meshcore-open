@@ -7233,6 +7233,14 @@ class MeshCoreConnector extends ChangeNotifier {
     await sendFrame(buildSetAdvertLatLonFrame(lat, lon));
   }
 
+  /// Sets the advertised location and reads it back, so the app's own
+  /// position and the automatic zero-hop advert follow it.
+  Future<void> updateNodeLocation(double lat, double lon) async {
+    await setNodeLocation(lat: lat, lon: lon);
+    // APP_START mid contact sync would abort the firmware's contact iteration.
+    if (isConnected && !_isLoadingContacts) await _sendAppStart();
+  }
+
   Future<void> setCustomVar(String value) async {
     if (!isConnected) return;
     await sendFrame(buildSetCustomVarFrame(value));

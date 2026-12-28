@@ -6556,5 +6556,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "settings_locationFollowPhone": "Follow phone location",
+  "settings_locationFollowPhoneSubtitle": "Keep this node's position in step with your phone's GPS while the app is open.",
+  "settings_locationPhoneUnavailable": "Location is off or permission was denied."
 }

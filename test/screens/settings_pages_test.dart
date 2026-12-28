@@ -802,6 +802,59 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('Following the phone needs permission and locks the fields', (
+    tester,
+  ) async {
+    const channel = MethodChannel('flutter.baseflow.com/geolocator');
+    var permission = 0; // denied
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(
+      channel,
+      (call) async =>
+          call.method == 'isLocationServiceEnabled' ? true : permission,
+    );
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final connector = await _connectedConnector(tester);
+    final settings = _sharedSettings!;
+    addTearDown(() => settings.setFollowPhoneLocation(false));
+    await tester.pumpWidget(
+      _app(connector, _launcher(const LocationSettingsScreen())),
+    );
+    await _open(tester);
+    final latitude = find.widgetWithText(TextField, _l10n.settings_latitude);
+    final follow = find.text(_l10n.settings_locationFollowPhone);
+    await tester.ensureVisible(follow);
+
+    await tester.tap(follow);
+    await tester.pumpAndSettle();
+    expect(settings.settings.followPhoneLocation, isFalse);
+    expect(find.text(_l10n.settings_locationPhoneUnavailable), findsOneWidget);
+    expect(tester.widget<TextField>(latitude).enabled, isTrue);
+
+    permission = 2; // while in use
+    await tester.enterText(latitude, '45.5');
+    await tester.tap(follow);
+    await tester.pumpAndSettle();
+    expect(settings.settings.followPhoneLocation, isTrue);
+    expect(tester.widget<TextField>(latitude).enabled, isFalse);
+    expect(find.text('45.5'), findsNothing);
+    expect(_saveAction, findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('A location sent for the phone is read back', (tester) async {
+    final connector = await _connectedConnector(tester);
+    await tester.runAsync(() async {
+      await connector.updateNodeLocation(45.5, -122.6);
+      final end = DateTime.now().add(const Duration(seconds: 5));
+      while (connector.selfLatitude != 45.5 && DateTime.now().isBefore(end)) {
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+      }
+    });
+    expect(connector.selfLatitude, closeTo(45.5, 1e-5));
+    expect(connector.selfLongitude, closeTo(-122.6, 1e-5));
+  });
+
   testWidgets('Contact Settings sends the hop limit and reads it back', (
     tester,
   ) async {

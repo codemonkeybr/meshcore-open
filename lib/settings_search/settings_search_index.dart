@@ -7,6 +7,7 @@ import '../l10n/l10n.dart';
 import '../screens/about_screen.dart';
 import '../screens/app_debug_log_screen.dart';
 import '../screens/app_settings_screen.dart';
+import '../services/phone_location_follow_service.dart';
 import '../screens/auto_fetch_history_screen.dart';
 import '../screens/blocked_muted_contacts_screen.dart';
 import '../screens/backup_create_screen.dart';
@@ -420,6 +421,13 @@ List<SettingsSearchEntry> settingsSearchEntries(BuildContext context) {
     location(Icons.location_on_outlined, l10n.settings_latitude),
     location(Icons.location_on_outlined, l10n.settings_longitude),
     location(Icons.map_outlined, l10n.location_pickOnMap),
+    if (PhoneLocationFollowService.isPhonePlatform)
+      location(
+        Icons.my_location,
+        l10n.settings_locationFollowPhone,
+        description: l10n.settings_locationFollowPhoneSubtitle,
+        keywords: l10n.settingsSearch_wordsLocation,
+      ),
     location(
       Icons.gps_fixed,
       l10n.settings_locationGPSEnable,
