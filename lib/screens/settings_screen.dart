@@ -13,6 +13,7 @@ import '../widgets/adaptive_app_bar_title.dart';
 import '../widgets/mesh_ui.dart';
 import 'about_screen.dart';
 import 'app_settings_screen.dart';
+import 'auto_fetch_history_screen.dart';
 import 'blocked_muted_contacts_screen.dart';
 import 'contact_settings_screen.dart';
 import 'device_info_screen.dart';
@@ -168,6 +169,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       title: l10n.mute_settingsTitle,
                       subtitle: l10n.mute_settingsSubtitle,
                       onTap: () => _push(context, const MutedContactsScreen()),
+                    ),
+                    const Divider(height: 1, indent: 16),
+                    MeshNavTile(
+                      icon: Icons.history,
+                      title: l10n.settings_autoFetchHistory,
+                      subtitle: l10n.settings_autoFetchHistorySubtitle,
+                      onTap: () =>
+                          _push(context, const AutoFetchHistoryScreen()),
                     ),
                   ],
                 ),

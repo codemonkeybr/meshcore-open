@@ -15,6 +15,11 @@ import 'chats/chats_screen.dart';
 import 'utils/platform_info.dart';
 
 import 'connector/meshcore_connector.dart';
+import 'services/auto_fetch_history_service.dart';
+import 'services/repeater_history_fetcher.dart';
+import 'services/telemetry_history_service.dart';
+import 'storage/auto_fetch_store.dart';
+import 'storage/telemetry_history_store_factory.dart';
 import 'games/chess/chess_link.dart';
 import 'games/chess/chess_service.dart';
 import 'helpers/message_url_image_helper.dart';
@@ -245,9 +250,29 @@ void main() async {
   await HistoryArchive.trimOldest(HistoryStore.instance);
   await connector.restoreLastRadio();
 
+  final telemetryHistoryService = TelemetryHistoryService(
+    createTelemetryHistoryStore(),
+  );
+  // Shares the history service the screens read, so a fetch made in the
+  // background shows up in an open history screen.
+  final autoFetchHistoryService = AutoFetchHistoryService(
+    store: AutoFetchStore(),
+    fetch: (node) => RepeaterHistoryFetcher(
+      connector: connector,
+      history: telemetryHistoryService,
+      storage: storage,
+      loginAttempts: appSettingsService.settings.loginAttempts,
+    ).fetch(node),
+    findContact: (publicKeyHex) => connector.contacts
+        .where((c) => c.publicKeyHex == publicKeyHex)
+        .firstOrNull,
+  )..listenTo(connector.contactAdverts);
+
   runApp(
     MeshCoreApp(
       connector: connector,
+      telemetryHistoryService: telemetryHistoryService,
+      autoFetchHistoryService: autoFetchHistoryService,
       retryService: retryService,
       pathHistoryService: pathHistoryService,
       storage: storage,
@@ -429,6 +454,8 @@ SOFTWARE.
 
 class MeshCoreApp extends StatefulWidget {
   final MeshCoreConnector connector;
+  final TelemetryHistoryService telemetryHistoryService;
+  final AutoFetchHistoryService autoFetchHistoryService;
   final MessageRetryService retryService;
   final PathHistoryService pathHistoryService;
   final StorageService storage;
@@ -452,6 +479,8 @@ class MeshCoreApp extends StatefulWidget {
   const MeshCoreApp({
     super.key,
     required this.connector,
+    required this.telemetryHistoryService,
+    required this.autoFetchHistoryService,
     required this.retryService,
     required this.pathHistoryService,
     required this.storage,
@@ -585,6 +614,8 @@ class _MeshCoreAppState extends State<MeshCoreApp> with WidgetsBindingObserver {
         ChangeNotifierProvider.value(value: widget.chessService),
         ChangeNotifierProvider.value(value: widget.chatBackgroundService),
         ChangeNotifierProvider.value(value: widget.messageFilterService),
+        ChangeNotifierProvider.value(value: widget.telemetryHistoryService),
+        ChangeNotifierProvider.value(value: widget.autoFetchHistoryService),
       ],
       child: Consumer<AppSettingsService>(
         builder: (context, settingsService, child) {

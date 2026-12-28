@@ -479,6 +479,13 @@ class MeshCoreConnector extends ChangeNotifier {
   bool _deviceConfigRequested = false;
   List<RepeatFreqRange>? _allowedRepeatFreqRanges;
   bool _contactsStorageFull = false;
+
+  /// Public keys (hex) of stored contacts that just advertised. Only live
+  /// adverts: the contact list sent after connecting does not come through
+  /// here.
+  final StreamController<String> _contactAdvertController =
+      StreamController<String>.broadcast();
+
   final StreamController<void> _contactsFullController =
       StreamController<void>.broadcast();
   bool _manualAddContacts = false;
@@ -995,6 +1002,8 @@ class MeshCoreConnector extends ChangeNotifier {
 
   /// Fires on each PUSH_CODE_CONTACTS_FULL.
   Stream<void> get contactsFullEvents => _contactsFullController.stream;
+
+  Stream<String> get contactAdverts => _contactAdvertController.stream;
   int get telemetryModeBase => _telemetryModeBase;
   int get telemetryModeLoc => _telemetryModeLoc;
   int get telemetryModeEnv => _telemetryModeEnv;
@@ -7862,11 +7871,13 @@ class MeshCoreConnector extends ChangeNotifier {
       case pushCodeAdvert:
         // A stored contact advertised (or was just auto-added): pub key only.
         if (frame.length >= 1 + pubKeySize) {
-          unawaited(
-            getContactByKey(
-              Uint8List.fromList(frame.sublist(1, 1 + pubKeySize)),
-            ).catchError(_logTimerSendError),
+          final advertiser = Uint8List.fromList(
+            frame.sublist(1, 1 + pubKeySize),
           );
+          if (!_contactAdvertController.isClosed) {
+            _contactAdvertController.add(pubKeyToHex(advertiser));
+          }
+          unawaited(getContactByKey(advertiser).catchError(_logTimerSendError));
         }
         break;
       case pushCodeNewAdvert:
@@ -11431,6 +11442,7 @@ class MeshCoreConnector extends ChangeNotifier {
     radioStatsNotifier.dispose();
     _receivedFramesController.close();
     _contactsFullController.close();
+    _contactAdvertController.close();
     _usbManager.dispose();
     _tcpConnector.dispose();
     _reviewFrameSubscription?.cancel();

@@ -7,6 +7,7 @@ import '../l10n/l10n.dart';
 import '../screens/about_screen.dart';
 import '../screens/app_debug_log_screen.dart';
 import '../screens/app_settings_screen.dart';
+import '../screens/auto_fetch_history_screen.dart';
 import '../screens/blocked_muted_contacts_screen.dart';
 import '../screens/backup_create_screen.dart';
 import '../screens/backup_restore_screen.dart';
@@ -305,6 +306,13 @@ List<SettingsSearchEntry> settingsSearchEntries(BuildContext context) {
       l10n.settings_appSettings,
       description: l10n.mute_settingsSubtitle,
       page: MutedContactsScreen.new,
+    ),
+    link(
+      Icons.history,
+      l10n.settings_autoFetchHistory,
+      l10n.settings_appSettings,
+      description: l10n.settings_autoFetchHistorySubtitle,
+      page: AutoFetchHistoryScreen.new,
     ),
 
     // Settings: actions. Search shows these rows, it doesn't run them.

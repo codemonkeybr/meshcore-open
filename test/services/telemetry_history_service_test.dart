@@ -1,0 +1,178 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:meshcore_open/models/remote_node_stats.dart';
+import 'package:meshcore_open/models/telemetry_history.dart';
+import 'package:meshcore_open/services/telemetry_history_service.dart';
+import 'package:meshcore_open/storage/telemetry_history_store.dart';
+
+RemoteNodeStats _stats({int batteryMv = 4100}) => RemoteNodeStats(
+  batteryMv: batteryMv,
+  queueLen: 0,
+  noiseFloor: -100,
+  lastRssi: -50,
+  packetsRecv: 1,
+  packetsSent: 2,
+  txAirSecs: 0,
+  uptimeSecs: 0,
+  floodTx: 3,
+  directTx: 4,
+  floodRx: 0,
+  directRx: 0,
+  errEvents: 0,
+  lastSnr: 10,
+  directDups: 1,
+  floodDups: 2,
+);
+
+void main() {
+  late DateTime clock;
+  late InMemoryTelemetryHistoryStore store;
+  late TelemetryHistoryService service;
+
+  const node = '1122334455';
+
+  setUp(() {
+    clock = DateTime(2026, 10, 7, 12);
+    store = InMemoryTelemetryHistoryStore();
+    service = TelemetryHistoryService(store, now: () => clock);
+  });
+
+  test('records a radio sample and serves it back', () async {
+    expect(await service.recordRadio(node, _stats()), isTrue);
+    final history = service.cached(node);
+    expect(history.radio, hasLength(1));
+    expect(history.radio.single.batteryMv, 4100);
+    expect(history.radio.single.time, clock);
+  });
+
+  test(
+    'passive recording is throttled to one per 15 minutes per kind',
+    () async {
+      expect(await service.recordRadio(node, _stats()), isTrue);
+      clock = clock.add(const Duration(minutes: 14));
+      expect(await service.recordRadio(node, _stats()), isFalse);
+      clock = clock.add(const Duration(minutes: 1));
+      expect(await service.recordRadio(node, _stats()), isTrue);
+      expect(service.cached(node).radio, hasLength(2));
+    },
+  );
+
+  test('force bypasses the throttle', () async {
+    await service.recordRadio(node, _stats());
+    expect(await service.recordRadio(node, _stats(), force: true), isTrue);
+    expect(service.cached(node).radio, hasLength(2));
+  });
+
+  test('each kind is throttled independently', () async {
+    await service.recordRadio(node, _stats());
+    expect(await service.recordSensors(node, {'1/temperature': 20}), isTrue);
+    expect(
+      await service.recordNeighbors(node, const [
+        NeighborReading(prefixHex: 'aabbccdd', snr: 5),
+      ]),
+      isTrue,
+    );
+  });
+
+  test('nothing to save is not recorded', () async {
+    expect(await service.recordNeighbors(node, const []), isFalse);
+    expect(await service.recordSensors(node, const {}), isFalse);
+    expect(service.cached(node).isEmpty, isTrue);
+  });
+
+  test('history survives a restart', () async {
+    await service.recordRadio(node, _stats());
+
+    final restarted = TelemetryHistoryService(store, now: () => clock);
+    final loaded = await restarted.load(node);
+    expect(loaded.radio.single.batteryMv, 4100);
+  });
+
+  test('readings older than a year are dropped on load and removed', () async {
+    final old = RadioSample.fromStats(
+      clock.subtract(const Duration(days: 366)),
+      _stats(batteryMv: 3000),
+    );
+    final recent = RadioSample.fromStats(
+      clock.subtract(const Duration(days: 10)),
+      _stats(batteryMv: 4000),
+    );
+    await store.appendLine(node, jsonEncode(old.toJson()));
+    await store.appendLine(node, jsonEncode(recent.toJson()));
+
+    final history = await service.load(node);
+    expect(history.radio.map((s) => s.batteryMv), [4000]);
+    expect(await store.readLines(node), hasLength(1));
+  });
+
+  test('damaged lines are skipped without losing the rest', () async {
+    final good = RadioSample.fromStats(clock, _stats());
+    await store.appendLine(node, 'not json at all');
+    await store.appendLine(node, '{"k":"r","t":"x"}');
+    await store.appendLine(node, '{"k":"zzz","t":1}');
+    await store.appendLine(node, jsonEncode(good.toJson()));
+    final history = await service.load(node);
+    expect(history.radio, hasLength(1));
+  });
+
+  test('clear empties the history and storage', () async {
+    await service.recordRadio(node, _stats());
+    await service.clear(node);
+    expect(service.cached(node).isEmpty, isTrue);
+    expect(await store.readLines(node), isEmpty);
+  });
+
+  test('concurrent records are all kept, in order', () async {
+    await Future.wait([
+      for (var i = 0; i < 5; i++)
+        service.recordSensors(node, {
+          '1/temperature': i.toDouble(),
+        }, force: true),
+    ]);
+    final values = service
+        .cached(node)
+        .sensors
+        .map((s) => s.values['1/temperature']);
+    expect(values, [0, 1, 2, 3, 4]);
+    expect(await store.readLines(node), hasLength(5));
+  });
+
+  test('notifies listeners when something is saved', () async {
+    var notifications = 0;
+    service.addListener(() => notifications++);
+    await service.recordRadio(node, _stats());
+    expect(notifications, greaterThan(0));
+  });
+
+  group('sensorValuesFromLpp', () {
+    test('keeps numeric readings keyed by channel and skips the rest', () {
+      final values = TelemetryHistoryService.sensorValuesFromLpp([
+        {
+          'channel': 1,
+          'values': {
+            'temperature': 21.5,
+            'voltage': 4.12,
+            'switch': true,
+            'time': 1790000000,
+            'gps': {'latitude': 1.0, 'longitude': 2.0},
+          },
+        },
+        {
+          'channel': 2,
+          'values': {'humidity': 60},
+        },
+      ]);
+      expect(values, {
+        '1/temperature': 21.5,
+        '1/voltage': 4.12,
+        '2/humidity': 60.0,
+      });
+    });
+  });
+
+  test('keyOf shortens public keys to ten characters', () {
+    expect(TelemetryHistoryService.keyOf('aabbccddeeff0011'), 'aabbccddee');
+    expect(TelemetryHistoryService.keyOf('aabb'), 'aabb');
+  });
+}

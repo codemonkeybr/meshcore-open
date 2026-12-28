@@ -12,6 +12,7 @@ import '../connector/meshcore_connector.dart';
 import '../connector/meshcore_protocol.dart';
 import '../services/app_settings_service.dart';
 import '../services/repeater_command_service.dart';
+import '../services/telemetry_history_service.dart';
 import '../theme/mesh_theme.dart';
 import '../utils/battery_utils.dart';
 import '../widgets/mesh_ui.dart';
@@ -168,6 +169,12 @@ class _RepeaterStatusScreenState extends State<RepeaterStatusScreen> {
           ? ((stats.txAirSecs + rxAirSecs) / stats.uptimeSecs) * 100
           : null;
     });
+    unawaited(
+      context.read<TelemetryHistoryService?>()?.recordRadio(
+        TelemetryHistoryService.keyOf(widget.repeater.publicKeyHex),
+        stats,
+      ),
+    );
     final batteryMv = stats.batteryMv;
     final connector = Provider.of<MeshCoreConnector>(context, listen: false);
     connector.updateRepeaterBatterySnapshot(

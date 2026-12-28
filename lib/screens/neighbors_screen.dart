@@ -10,7 +10,9 @@ import '../models/contact.dart';
 import '../models/path_selection.dart';
 import '../connector/meshcore_connector.dart';
 import '../connector/meshcore_protocol.dart';
+import '../models/telemetry_history.dart';
 import '../services/repeater_command_service.dart';
+import '../services/telemetry_history_service.dart';
 import '../theme/mesh_theme.dart';
 import '../utils/contact_search.dart';
 import '../widgets/confirm_clear_dialog.dart';
@@ -234,6 +236,18 @@ class _NeighborsScreenState extends State<NeighborsScreen> {
         _loadNeighbors(offset: parsedNeighbors.length);
         return;
       }
+      unawaited(
+        context.read<TelemetryHistoryService?>()?.recordNeighbors(
+          TelemetryHistoryService.keyOf(widget.repeater.publicKeyHex),
+          [
+            for (final n in parsedNeighbors)
+              NeighborReading(
+                prefixHex: pubKeyToHex(n['publicKey'] as Uint8List),
+                snr: n['snr'] as double,
+              ),
+          ],
+        ),
+      );
       setState(() => _isLoading = false);
     } catch (e) {
       appLogger.error('Error handling neighbors response: $e');
