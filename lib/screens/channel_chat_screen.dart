@@ -363,7 +363,7 @@ class _ChannelChatScreenState extends State<ChannelChatScreen>
           totalMessages: totalEntries,
           onJumped: () {
             if (!mounted) return;
-            _scrollToMessage(anchor, quiet: true);
+            _scrollToMessage(anchor);
           },
         );
       });
@@ -543,24 +543,12 @@ class _ChannelChatScreenState extends State<ChannelChatScreen>
     });
   }
 
-  Future<void> _scrollToMessage(String messageId, {bool quiet = false}) async {
+  Future<void> _scrollToMessage(String messageId) async {
     // A message hidden by the filter is represented by its ghost row (or the
     // nearest visible row in hide mode).
     final key =
         _messageKeys[_transcriptLayout?.entryIdFor(messageId) ?? messageId];
-    if (key == null) {
-      // The auto unread-jump can resolve a frame after navigating away;
-      // a deactivated context can't host a snackbar.
-      if (quiet || !mounted || !context.mounted) return;
-      showDismissibleSnackBar(
-        context,
-        content: Text(context.l10n.chat_originalMessageNotFound),
-        duration: const Duration(seconds: 2),
-      );
-      return;
-    }
-
-    final targetContext = key.currentContext;
+    final targetContext = key?.currentContext;
     if (targetContext == null) return;
 
     await Scrollable.ensureVisible(
@@ -671,11 +659,17 @@ class _ChannelChatScreenState extends State<ChannelChatScreen>
   String? _highlightedMessageId;
   Timer? _highlightTimer;
 
-  /// Closes search and scrolls the transcript to [messageId], loading older
-  /// pages first when the message is further back than what is loaded.
+  /// Closes search and scrolls the transcript to [messageId].
   Future<void> _jumpToSearchResult(String messageId) async {
     FocusScope.of(context).unfocus();
     _closeSearch();
+    await _jumpToMessage(messageId, context.l10n.chatSearch_jumpFailed);
+  }
+
+  /// Scrolls the transcript to [messageId], loading older pages first when the
+  /// message is further back than what is loaded, and highlights it. Shows
+  /// [notFoundText] when it cannot be reached.
+  Future<void> _jumpToMessage(String messageId, String notFoundText) async {
     final connector = context.read<MeshCoreConnector>();
     bool loaded() => connector
         .getChannelMessages(widget.channel)
@@ -712,10 +706,7 @@ class _ChannelChatScreenState extends State<ChannelChatScreen>
         );
     if (!mounted) return;
     if (!found || targetId == null) {
-      showDismissibleSnackBar(
-        context,
-        content: Text(context.l10n.chatSearch_jumpFailed),
-      );
+      showDismissibleSnackBar(context, content: Text(notFoundText));
       return;
     }
     _highlightTimer?.cancel();
@@ -2149,7 +2140,12 @@ class _ChannelChatScreenState extends State<ChannelChatScreen>
           );
 
     return GestureDetector(
-      onTap: () => _scrollToMessage(message.replyToMessageId!),
+      onTap: () => unawaited(
+        _jumpToMessage(
+          message.replyToMessageId!,
+          context.l10n.chat_originalMessageNotFound,
+        ),
+      ),
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(

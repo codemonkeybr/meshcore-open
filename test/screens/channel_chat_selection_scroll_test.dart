@@ -143,6 +143,58 @@ void main() {
 
     await _tearDown(tester);
   });
+
+  testWidgets('tapping a reply preview reaches a message far above', (
+    tester,
+  ) async {
+    _useSmallView(tester);
+    final connector = await _pumpChannelChat(tester);
+    final channelIndex = connector.channels[0].index;
+    _receive(connector, channelIndex, 'The original question', sender: 'Bob');
+    for (var i = 0; i < 40; i++) {
+      _receive(connector, channelIndex, 'Filler $i with words to wrap a line');
+    }
+    _receive(connector, channelIndex, '@[Bob] The answer', sender: 'Carol');
+    await _settle(tester);
+    await _scrollTo(tester, 0);
+    final before = tester.getTopLeft(find.text('The answer')).dy;
+    expect(before, greaterThan(0));
+
+    // Only the quote is on screen, inside the reply bubble.
+    await tester.tap(find.textContaining('The original question'));
+    await _settle(tester);
+    expect(_position(tester).pixels, greaterThan(700));
+    expect(find.textContaining('The original question'), findsOneWidget);
+    expect(find.text('The answer'), findsNothing);
+
+    await _tearDown(tester);
+  });
+
+  testWidgets('Ack fills the composer without sending', (tester) async {
+    _useSmallView(tester);
+    final connector = await _pumpChannelChat(tester);
+    final channel = connector.channels[0];
+    _receive(connector, channel.index, 'Can you hear me?', sender: 'Dan');
+    await _settle(tester);
+    final count = connector.getChannelMessages(channel).length;
+
+    final bubble = find.ancestor(
+      of: find.text('Can you hear me?'),
+      matching: find.byWidgetPredicate(
+        (w) => w is GestureDetector && w.onLongPress != null,
+      ),
+    );
+    tester.widget<GestureDetector>(bubble.first).onLongPress!();
+    await _settle(tester);
+    await tester.tap(find.text('Ack'));
+    await _settle(tester);
+
+    final composer = tester.widget<TextField>(find.byType(TextField).last);
+    expect(composer.controller!.text, startsWith('@[Dan], ack: SNR '));
+    expect(connector.getChannelMessages(channel).length, count);
+    composer.controller!.clear();
+    await _tearDown(tester);
+  });
 }
 
 void _useSmallView(WidgetTester tester) {
@@ -211,11 +263,16 @@ Future<void> _tapVisibleUnselected(WidgetTester tester) async {
 
 var _received = 0;
 
-void _receive(MeshCoreConnector connector, int channelIndex, String text) {
+void _receive(
+  MeshCoreConnector connector,
+  int channelIndex,
+  String text, {
+  String sender = 'Alice',
+}) {
   connector.handleFrameForTest(
     ReviewFrames.channelMessage(
       channelIndex: channelIndex,
-      sender: 'Alice',
+      sender: sender,
       message: text,
       timestampSecs:
           DateTime.now().millisecondsSinceEpoch ~/ 1000 + 60 * ++_received,

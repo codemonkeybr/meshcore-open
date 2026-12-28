@@ -217,6 +217,8 @@ void main() {
         expect(message.pathLength, route <= 1 ? hops : 0);
         expect(message.pathHashWidth, width);
         expect(message.pathBytes, path);
+        expect(message.snr, -5.5);
+        expect(message.rssi, -96);
         // Only a transport flood carries a region scope.
         expect(message.region, route == 0 ? 'trail' : isNull);
         expect(message.packetHash, computePacketHash(_groupText, payload));
