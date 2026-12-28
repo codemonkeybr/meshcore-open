@@ -8993,6 +8993,23 @@ class MeshCoreConnector extends ChangeNotifier {
     return false;
   }
 
+  /// Chat contacts named [senderName], the name being all a channel message
+  /// says about its sender.
+  List<Contact> contactsNamed(String senderName) => [
+    for (final c in _contacts)
+      if (c.type == advTypeChat && c.name.trim() == senderName.trim()) c,
+  ];
+
+  /// Whether a channel sender never notifies: muted by name, or as a contact.
+  bool isSenderMuted(String senderName) {
+    final settings = _appSettingsService;
+    if (settings == null) return false;
+    return settings.isNameMuted(senderName) ||
+        contactsNamed(
+          senderName,
+        ).any((c) => settings.isContactMuted(c.publicKeyHex));
+  }
+
   Future<void> _handleIncomingMessage(
     Uint8List frame, {
     bool alreadyAdvancedQueueSync = false,
@@ -9041,6 +9058,10 @@ class MeshCoreConnector extends ChangeNotifier {
           message.senderKeyHex == pubKeyToHex(_selfPublicKey!) &&
           (message.pathLength == null || message.pathLength == 0)) {
         debugPrint('Ignoring direct message from self');
+        return;
+      }
+      if (_appSettingsService?.isContactBlocked(message.senderKeyHex) ??
+          false) {
         return;
       }
 
@@ -9116,7 +9137,9 @@ class MeshCoreConnector extends ChangeNotifier {
           replaced.every((m) => MessageFragments.isCompressedStart(m.text)) &&
           _appSettingsService != null) {
         final settings = _appSettingsService!.settings;
-        if (settings.notificationsEnabled && settings.notifyOnNewMessage) {
+        if (settings.notificationsEnabled &&
+            settings.notifyOnNewMessage &&
+            !_appSettingsService!.isContactMuted(message.senderKeyHex)) {
           final msg = message; // capture for closure
           final c = contact; // capture contact reference
           unawaited(() async {
@@ -9540,6 +9563,7 @@ class MeshCoreConnector extends ChangeNotifier {
 
     // Check if channel is muted
     if (notificationMode == ChannelNotificationMode.muted) return;
+    if (isSenderMuted(message.senderName)) return;
 
     // Callers notify after awaiting translation, and the user may mark the
     // message as spam meanwhile; that replaces the stored copy, not the

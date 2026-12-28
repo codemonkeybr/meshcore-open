@@ -194,6 +194,9 @@ void main() async {
   await uiViewStateService.initialize();
   await timeoutPredictionService.initialize();
   await messageFilterService.load();
+  for (final name in await appSettingsService.takeLegacyBlockedNames()) {
+    await messageFilterService.blockSender(name);
+  }
 
   // Wire up connector with services
   connector.initialize(

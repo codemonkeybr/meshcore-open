@@ -126,7 +126,13 @@ class ConversationSource {
         ),
     ];
     for (final contact in contacts) {
-      final row = _contact(connector, l10n, contact, contacts);
+      final row = _contact(
+        connector,
+        l10n,
+        contact,
+        contacts,
+        settings.isContactMuted(contact.publicKeyHex),
+      );
       if (row != null) rows.add(row);
     }
     if (_cache.length > rows.length + 50) {
@@ -163,6 +169,7 @@ class ConversationSource {
     AppLocalizations l10n,
     Contact contact,
     List<Contact> contacts,
+    bool muted,
   ) {
     if (contact.type == advTypeRepeater) return null;
     final last = _lastVisible(connector.getMessages(contact));
@@ -172,12 +179,15 @@ class ConversationSource {
     return _cached(
       Conversation.contactKey(contact),
       // A room post can name its author once that contact was added.
-      [contact, last, unread, isRoom ? contacts.length : 0],
+      [contact, last, unread, isRoom ? contacts.length : 0, muted],
       () => Conversation(
         key: Conversation.contactKey(contact),
         contact: contact,
         name: contact.name,
         pinned: contact.isFavorite,
+        notificationMode: muted
+            ? ChannelNotificationMode.muted
+            : ChannelNotificationMode.all,
         unread: unread,
         preview: _from(
           l10n,

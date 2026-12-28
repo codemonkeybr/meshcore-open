@@ -20,6 +20,7 @@ import 'package:meshcore_open/screens/share_contact_screen.dart';
 import 'package:meshcore_open/services/app_settings_service.dart';
 import 'package:meshcore_open/services/chat_text_scale_service.dart';
 import 'package:meshcore_open/services/map_tile_cache_service.dart';
+import 'package:meshcore_open/services/message_filter/message_filter_service.dart';
 import 'package:meshcore_open/services/path_history_service.dart';
 import 'package:meshcore_open/services/storage_service.dart';
 import 'package:meshcore_open/services/translation_service.dart';
@@ -107,6 +108,7 @@ void main() {
 
   late _Connector connector;
   late UiViewStateService viewState;
+  late MessageFilterService filter;
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -114,6 +116,7 @@ void main() {
     await PrefsManager.initialize();
     connector = _Connector();
     viewState = UiViewStateService();
+    filter = MessageFilterService();
   });
 
   tearDown(() => connector.dispose());
@@ -126,6 +129,7 @@ void main() {
           ChangeNotifierProvider<MeshCoreConnector>.value(value: connector),
           ChangeNotifierProvider.value(value: settings),
           ChangeNotifierProvider.value(value: viewState),
+          ChangeNotifierProvider.value(value: filter),
           ChangeNotifierProvider.value(value: ChatTextScaleService()),
           ChangeNotifierProvider.value(value: TranslationService(settings)),
           ChangeNotifierProvider.value(
@@ -171,7 +175,7 @@ void main() {
       (tile.title! as Text).data!,
   ];
 
-  final common = [
+  List<String> common(int type) => [
     _l10n.contacts_showOnMap,
     _l10n.routing_title,
     _l10n.contacts_pathTrace,
@@ -179,6 +183,8 @@ void main() {
     _l10n.listFilter_addToFavorites,
     _l10n.contacts_ShareContact,
     _l10n.contacts_ShareContactZeroHop,
+    // Only people can be muted or blocked.
+    if (type == advTypeChat) ...[_l10n.mute_action, _l10n.block_action],
     _l10n.contacts_removeFromContacts,
   ];
   final opening = {
@@ -203,7 +209,11 @@ void main() {
       );
       await tester.tap(find.text('open'));
       await settle(tester);
-      expect(sheetLabels(tester), [...first, _l10n.contact_info, ...common]);
+      expect(sheetLabels(tester), [
+        ...first,
+        _l10n.contact_info,
+        ...common(type),
+      ]);
 
       await tester.pumpWidget(const SizedBox());
       await pump(
@@ -213,7 +223,7 @@ void main() {
       await tester.tap(find.text('open'));
       await settle(tester);
       // The sheet shows the info itself.
-      expect(sheetLabels(tester), [...first, ...common]);
+      expect(sheetLabels(tester), [...first, ...common(type)]);
       await tester.pumpWidget(const SizedBox());
     });
   }
@@ -232,11 +242,12 @@ void main() {
 
     final labels = [
       _l10n.contact_info,
-      ...common.take(common.length - 1),
+      ...common(advTypeChat).take(common(advTypeChat).length - 2),
       _l10n.contact_settings,
       _l10n.bookmarks_title,
       _l10n.chatBackground_title,
       _l10n.contact_clearChat,
+      _l10n.block_action,
       _l10n.contacts_removeFromContacts,
     ];
     expect(find.text(_l10n.contacts_openChat), findsNothing);
@@ -245,6 +256,35 @@ void main() {
     ];
     expect(tops, [...tops]..sort());
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('blocking replaces the composer and hides the name in channels', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final contact = _contact('Amy', 1);
+    connector.nodes = [contact];
+    await pump(tester, ChatScreen(contact: contact));
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await settle(tester);
+    await tester.tap(find.text(_l10n.block_action));
+    await settle(tester);
+    expect(filter.rules, isEmpty);
+    await tester.tap(find.widgetWithText(TextButton, _l10n.block_block));
+    await settle(tester);
+
+    expect(filter.rules.single.pattern, 'Amy');
+    expect(find.text(_l10n.block_bannerTitle('Amy')), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+
+    await tester.tap(find.text(_l10n.block_unblock));
+    await settle(tester);
+    expect(filter.rules, isEmpty);
+    expect(find.byType(TextField), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(minutes: 1));
   });
 
   testWidgets('the trace page is named after the contact', (tester) async {
@@ -292,7 +332,8 @@ void main() {
         ContactActionId.routing,
       },
     );
-    expect(enabled, hasLength(ContactActionId.values.length));
+    // Everything but muting and blocking, which are for people.
+    expect(enabled, hasLength(ContactActionId.values.length - 2));
   });
 
   testWidgets('a node that was only heard has no saved-contact actions', (

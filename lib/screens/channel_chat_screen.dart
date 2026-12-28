@@ -37,6 +37,7 @@ import '../helpers/message_url_image_helper.dart';
 import '../helpers/path_helper.dart';
 import '../helpers/reaction_helper.dart';
 import '../helpers/ack_text.dart';
+import '../helpers/block_mute_contact.dart';
 import '../helpers/snack_bar_builder.dart';
 import '../l10n/l10n.dart';
 import '../models/channel.dart';
@@ -3686,6 +3687,8 @@ class _ChannelChatScreenState extends State<ChannelChatScreen>
     final readOnly = isRadioReadOnly(connector);
     final hasSender =
         !message.isOutgoing && hasChannelSender(message.senderName);
+    final senderMuted =
+        hasSender && connector.isSenderMuted(message.senderName);
     final canAddSender =
         hasSender && canAddChannelSender(connector, message.senderName);
     final translationService = context.read<TranslationService>();
@@ -3928,6 +3931,25 @@ class _ChannelChatScreenState extends State<ChannelChatScreen>
                   },
                 ),
               ],
+              if (hasSender)
+                ListTile(
+                  leading: Icon(
+                    senderMuted
+                        ? Icons.notifications_active_outlined
+                        : Icons.notifications_off_outlined,
+                  ),
+                  title: Text(
+                    senderMuted
+                        ? context.l10n.mute_unmuteNamed(message.senderName)
+                        : context.l10n.mute_actionNamed(message.senderName),
+                  ),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    unawaited(
+                      setSenderMuted(context, message.senderName, !senderMuted),
+                    );
+                  },
+                ),
               const Divider(height: 1),
               ListTile(
                 enabled: !readOnly,
@@ -4294,14 +4316,7 @@ class _ChannelChatScreenState extends State<ChannelChatScreen>
       ),
     );
     if (confirmed != true) return;
-    await filter.addRule(
-      FilterRule(
-        id: MessageFilterService.newRuleId(),
-        pattern: senderName,
-        field: FilterRuleField.sender,
-        match: FilterRuleMatch.exact,
-      ),
-    );
+    await filter.blockSender(senderName);
     if (!mounted) return;
     showDismissibleSnackBar(
       context,

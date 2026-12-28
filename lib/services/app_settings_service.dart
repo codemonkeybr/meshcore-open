@@ -601,6 +601,61 @@ class AppSettingsService extends ChangeNotifier {
     await updateSettings(_settings.copyWith(channelNotificationModes: updated));
   }
 
+  bool isContactBlocked(String publicKeyHex) =>
+      _settings.blockedContacts.contains(publicKeyHex.toLowerCase());
+
+  Future<void> setContactBlocked(String publicKeyHex, bool blocked) =>
+      updateSettings(
+        _settings.copyWith(
+          blockedContacts: _toggled(
+            _settings.blockedContacts,
+            publicKeyHex.toLowerCase(),
+            blocked,
+          ),
+        ),
+      );
+
+  /// Muted contacts still deliver messages but never notify.
+  bool isContactMuted(String publicKeyHex) =>
+      _settings.mutedContacts.contains(publicKeyHex.toLowerCase());
+
+  Future<void> setContactMuted(String publicKeyHex, bool muted) =>
+      updateSettings(
+        _settings.copyWith(
+          mutedContacts: _toggled(
+            _settings.mutedContacts,
+            publicKeyHex.toLowerCase(),
+            muted,
+          ),
+        ),
+      );
+
+  /// Channel messages carry only a display name, so channel senders are muted
+  /// by their exact name.
+  bool isNameMuted(String name) => _settings.mutedNames.contains(name);
+
+  Future<void> setNameMuted(String name, bool muted) => updateSettings(
+    _settings.copyWith(mutedNames: _toggled(_settings.mutedNames, name, muted)),
+  );
+
+  static Set<String> _toggled(Set<String> set, String value, bool present) =>
+      present ? {...set, value} : ({...set}..remove(value));
+
+  /// Channel senders blocked by name in builds from before the message filter
+  /// took that over. Returned once: they are gone from storage afterwards.
+  Future<List<String>> takeLegacyBlockedNames() async {
+    final raw = PrefsManager.instance.getString(_settingsKey);
+    if (raw == null) return const [];
+    try {
+      final names = (jsonDecode(raw) as Map<String, dynamic>)['blocked_names'];
+      if (names is! List) return const [];
+      await updateSettings(_settings);
+      return names.whereType<String>().toList();
+    } catch (_) {
+      return const [];
+    }
+  }
+
   Future<void> setTcpServerAddress(String value) async {
     await updateSettings(_settings.copyWith(tcpServerAddress: value));
   }

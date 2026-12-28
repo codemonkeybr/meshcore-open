@@ -189,6 +189,15 @@ class AppSettings {
   final UnitSystem unitSystem;
   final Map<String, ChannelNotificationMode> channelNotificationModes;
 
+  /// Public keys (hex) of contacts whose direct messages are discarded.
+  final Set<String> blockedContacts;
+
+  /// Public keys (hex) of contacts that never notify.
+  final Set<String> mutedContacts;
+
+  /// Exact names of channel senders that never notify.
+  final Set<String> mutedNames;
+
   /// Default for chess cards in a channel chat. A channel can override it.
   final bool showChannelGameNotices;
 
@@ -348,6 +357,9 @@ class AppSettings {
     Map<String, int>? batteryFullMvByDeviceId,
     this.unitSystem = UnitSystem.metric,
     Map<String, ChannelNotificationMode>? channelNotificationModes,
+    Set<String>? blockedContacts,
+    Set<String>? mutedContacts,
+    Set<String>? mutedNames,
     this.showChannelGameNotices = true,
     Map<String, bool>? channelGameNoticeOverrides,
     this.mapShowDiscoveryContacts = true,
@@ -384,6 +396,9 @@ class AppSettings {
        batteryChemistryByRepeaterId = batteryChemistryByRepeaterId ?? {},
        batteryFullMvByDeviceId = batteryFullMvByDeviceId ?? {},
        channelNotificationModes = channelNotificationModes ?? {},
+       blockedContacts = blockedContacts ?? {},
+       mutedContacts = mutedContacts ?? {},
+       mutedNames = mutedNames ?? {},
        channelGameNoticeOverrides = channelGameNoticeOverrides ?? {},
        imageCodecDownloadedModels = imageCodecDownloadedModels ?? const [],
        translationDownloadedModels = translationDownloadedModels ?? const [],
@@ -467,6 +482,9 @@ class AppSettings {
         for (final entry in channelNotificationModes.entries)
           if (entry.value == ChannelNotificationMode.muted) entry.key,
       ],
+      'blocked_contacts': blockedContacts.toList(),
+      'muted_contacts': mutedContacts.toList(),
+      'muted_names': mutedNames.toList(),
       'channel_notification_modes': channelNotificationModes.map(
         (key, value) => MapEntry(key, value.name),
       ),
@@ -645,6 +663,18 @@ class AppSettings {
           {},
       unitSystem: parseUnitSystem(json['unit_system']),
       channelNotificationModes: parseChannelNotificationModes(json),
+      blockedContacts: {
+        for (final key in json['blocked_contacts'] as List? ?? const [])
+          key.toString().toLowerCase(),
+      },
+      mutedContacts: {
+        for (final key in json['muted_contacts'] as List? ?? const [])
+          key.toString().toLowerCase(),
+      },
+      mutedNames: {
+        for (final name in json['muted_names'] as List? ?? const [])
+          name.toString(),
+      },
       showChannelGameNotices:
           json['show_channel_game_notices'] as bool? ?? true,
       channelGameNoticeOverrides:
@@ -800,6 +830,9 @@ class AppSettings {
     Map<String, int>? batteryFullMvByDeviceId,
     UnitSystem? unitSystem,
     Map<String, ChannelNotificationMode>? channelNotificationModes,
+    Set<String>? blockedContacts,
+    Set<String>? mutedContacts,
+    Set<String>? mutedNames,
     bool? showChannelGameNotices,
     Map<String, bool>? channelGameNoticeOverrides,
     bool? mapShowDiscoveryContacts,
@@ -917,6 +950,9 @@ class AppSettings {
       unitSystem: unitSystem ?? this.unitSystem,
       channelNotificationModes:
           channelNotificationModes ?? this.channelNotificationModes,
+      blockedContacts: blockedContacts ?? this.blockedContacts,
+      mutedContacts: mutedContacts ?? this.mutedContacts,
+      mutedNames: mutedNames ?? this.mutedNames,
       showChannelGameNotices:
           showChannelGameNotices ?? this.showChannelGameNotices,
       channelGameNoticeOverrides:

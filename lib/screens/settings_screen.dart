@@ -13,6 +13,7 @@ import '../widgets/adaptive_app_bar_title.dart';
 import '../widgets/mesh_ui.dart';
 import 'about_screen.dart';
 import 'app_settings_screen.dart';
+import 'blocked_muted_contacts_screen.dart';
 import 'contact_settings_screen.dart';
 import 'device_info_screen.dart';
 import 'companion_cli_screen.dart';
@@ -152,6 +153,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       subtitle: l10n.messageFilter_settingsSubtitle,
                       onTap: () =>
                           _push(context, const MessageFilterSettingsScreen()),
+                    ),
+                    const Divider(height: 1, indent: 16),
+                    MeshNavTile(
+                      icon: Icons.block,
+                      title: l10n.block_settingsTitle,
+                      subtitle: l10n.block_settingsSubtitle,
+                      onTap: () =>
+                          _push(context, const BlockedContactsScreen()),
+                    ),
+                    const Divider(height: 1, indent: 16),
+                    MeshNavTile(
+                      icon: Icons.notifications_off_outlined,
+                      title: l10n.mute_settingsTitle,
+                      subtitle: l10n.mute_settingsSubtitle,
+                      onTap: () => _push(context, const MutedContactsScreen()),
                     ),
                   ],
                 ),

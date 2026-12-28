@@ -438,6 +438,35 @@ class MessageFilterService extends ChangeNotifier {
     await _guardSave(() => _store.saveRules(_rules));
   }
 
+  /// Hides channel messages sent under exactly [name]. Turns an existing rule
+  /// for it back on rather than adding another.
+  Future<void> blockSender(String name) async {
+    final existing = _rules.where((r) => _blocksSender(r, name)).firstOrNull;
+    if (existing == null) {
+      await addRule(
+        FilterRule(
+          id: newRuleId(),
+          pattern: name,
+          field: FilterRuleField.sender,
+          match: FilterRuleMatch.exact,
+        ),
+      );
+    } else if (!existing.enabled) {
+      await updateRule(existing.copyWith(enabled: true));
+    }
+  }
+
+  /// Removes the rules [blockSender] would have made for [name].
+  Future<void> unblockSender(String name) async {
+    final kept = _rules.where((r) => !_blocksSender(r, name)).toList();
+    if (kept.length != _rules.length) await setRules(kept);
+  }
+
+  static bool _blocksSender(FilterRule rule, String name) =>
+      rule.field == FilterRuleField.sender &&
+      rule.match == FilterRuleMatch.exact &&
+      rule.pattern == name;
+
   Future<void> removeRule(String id) async {
     final before = _rules.length;
     _rules = _rules.where((r) => r.id != id).toList();

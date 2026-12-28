@@ -7,6 +7,7 @@ import '../l10n/l10n.dart';
 import '../screens/about_screen.dart';
 import '../screens/app_debug_log_screen.dart';
 import '../screens/app_settings_screen.dart';
+import '../screens/blocked_muted_contacts_screen.dart';
 import '../screens/backup_create_screen.dart';
 import '../screens/backup_restore_screen.dart';
 import '../screens/ble_debug_log_screen.dart';
@@ -290,6 +291,20 @@ List<SettingsSearchEntry> settingsSearchEntries(BuildContext context) {
       description: l10n.messageFilter_settingsSubtitle,
       keywords: l10n.settingsSearch_wordsFilter,
       page: MessageFilterSettingsScreen.new,
+    ),
+    link(
+      Icons.block,
+      l10n.block_settingsTitle,
+      l10n.settings_appSettings,
+      description: l10n.block_settingsSubtitle,
+      page: BlockedContactsScreen.new,
+    ),
+    link(
+      Icons.notifications_off_outlined,
+      l10n.mute_settingsTitle,
+      l10n.settings_appSettings,
+      description: l10n.mute_settingsSubtitle,
+      page: MutedContactsScreen.new,
     ),
 
     // Settings: actions. Search shows these rows, it doesn't run them.

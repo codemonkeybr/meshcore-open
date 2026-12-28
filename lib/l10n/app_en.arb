@@ -6369,5 +6369,100 @@
         "type": "int"
       }
     }
-  }
+  },
+  "block_action": "Block contact",
+  "block_block": "Block",
+  "block_unblock": "Unblock",
+  "block_unblockContact": "Unblock contact",
+  "block_confirmTitle": "Block {name}?",
+  "@block_confirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "block_confirmBody": "Direct messages from {name} will be discarded and can't be recovered later. A message filter rule hides messages sent under this name in channels.",
+  "@block_confirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "block_snackBlocked": "{name} blocked",
+  "@block_snackBlocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "block_snackUnblocked": "{name} unblocked",
+  "@block_snackUnblocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "block_bannerTitle": "You blocked {name}",
+  "@block_bannerTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "block_bannerBody": "New messages are discarded",
+  "block_settingsTitle": "Blocked contacts",
+  "block_settingsSubtitle": "Discard direct messages from specific contacts",
+  "block_settingsEmpty": "No blocked contacts",
+  "block_settingsKey": "Key {prefix}",
+  "@block_settingsKey": {
+    "placeholders": {
+      "prefix": {
+        "type": "String"
+      }
+    }
+  },
+  "mute_action": "Mute contact",
+  "mute_unmuteContact": "Unmute contact",
+  "mute_unmute": "Unmute",
+  "mute_actionNamed": "Mute {name}",
+  "@mute_actionNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mute_unmuteNamed": "Unmute {name}",
+  "@mute_unmuteNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mute_snackMuted": "{name} muted",
+  "@mute_snackMuted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mute_snackUnmuted": "{name} unmuted",
+  "@mute_snackUnmuted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mute_settingsTitle": "Muted contacts",
+  "mute_settingsSubtitle": "Messages arrive without a notification",
+  "mute_settingsEmpty": "No muted contacts",
+  "mute_settingsByName": "Muted by name in channels"
 }

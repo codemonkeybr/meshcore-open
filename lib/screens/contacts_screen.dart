@@ -17,6 +17,7 @@ import '../connector/meshcore_protocol.dart';
 import '../models/contact.dart';
 import '../l10n/contact_localization.dart';
 import '../models/contact_group.dart';
+import '../services/app_settings_service.dart';
 import '../services/ui_view_state_service.dart';
 import '../theme/mesh_theme.dart';
 import '../utils/contact_search.dart';
@@ -532,6 +533,8 @@ class _ContactsScreenState extends State<ContactsScreen> {
 
   Widget _buildContactsBody(BuildContext context, MeshCoreConnector connector) {
     final viewState = context.watch<UiViewStateService>();
+    // The rows show who is blocked or muted.
+    context.watch<AppSettingsService>();
     final contacts = connector.contacts;
     final waitingForInitialContacts =
         connector.isConnected &&
@@ -841,13 +844,18 @@ class _ContactsScreenState extends State<ContactsScreen> {
       context.l10n,
       resolveContactLastSeen(contact),
     );
+    final settings = this.context.read<AppSettingsService>();
+    final isBlocked = settings.isContactBlocked(contact.publicKeyHex);
+    final isMuted = settings.isContactMuted(contact.publicKeyHex);
     final cached = _rowCache[contact.publicKeyHex];
     if (cached != null &&
         identical(cached.contact, contact) &&
         cached.index == index &&
         cached.unreadCount == unreadCount &&
         cached.pathHashByteWidth == pathHashByteWidth &&
-        cached.lastSeenLabel == lastSeenLabel) {
+        cached.lastSeenLabel == lastSeenLabel &&
+        cached.isBlocked == isBlocked &&
+        cached.isMuted == isMuted) {
       return cached;
     }
     // Drop rows of contacts that left the list now and then.
@@ -859,6 +867,8 @@ class _ContactsScreenState extends State<ContactsScreen> {
       lastSeenLabel: lastSeenLabel,
       unreadCount: unreadCount,
       isFavorite: contact.isFavorite,
+      isBlocked: isBlocked,
+      isMuted: isMuted,
       // The State's context: rows outlive the list's item context while the
       // list is swapped for an empty state.
       onTap: () => openContact(this.context, contact),
@@ -1097,6 +1107,8 @@ class _ContactTile extends StatelessWidget {
   final String lastSeenLabel;
   final int unreadCount;
   final bool isFavorite;
+  final bool isBlocked;
+  final bool isMuted;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
   final VoidCallback? onManage;
@@ -1107,6 +1119,8 @@ class _ContactTile extends StatelessWidget {
     required this.lastSeenLabel,
     required this.unreadCount,
     required this.isFavorite,
+    required this.isBlocked,
+    required this.isMuted,
     required this.onTap,
     required this.onLongPress,
     this.onManage,
@@ -1141,6 +1155,24 @@ class _ContactTile extends StatelessWidget {
                     TextSpan(
                       text: contact.name,
                       children: [
+                        for (final (shown, icon, color) in [
+                          (isBlocked, Icons.block, scheme.error),
+                          (
+                            isMuted,
+                            Icons.notifications_off_outlined,
+                            scheme.onSurfaceVariant,
+                          ),
+                        ])
+                          if (shown)
+                            WidgetSpan(
+                              alignment: PlaceholderAlignment.middle,
+                              child: Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  start: 4,
+                                ),
+                                child: Icon(icon, size: 16, color: color),
+                              ),
+                            ),
                         if (isFavorite)
                           WidgetSpan(
                             alignment: PlaceholderAlignment.middle,
@@ -1298,6 +1330,8 @@ class _ContactTileEntrance extends StatelessWidget {
   final String lastSeenLabel;
   final int unreadCount;
   final bool isFavorite;
+  final bool isBlocked;
+  final bool isMuted;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
   final VoidCallback? onManage;
@@ -1309,6 +1343,8 @@ class _ContactTileEntrance extends StatelessWidget {
     required this.lastSeenLabel,
     required this.unreadCount,
     required this.isFavorite,
+    required this.isBlocked,
+    required this.isMuted,
     required this.onTap,
     required this.onLongPress,
     this.onManage,
@@ -1324,6 +1360,8 @@ class _ContactTileEntrance extends StatelessWidget {
         lastSeenLabel: lastSeenLabel,
         unreadCount: unreadCount,
         isFavorite: isFavorite,
+        isBlocked: isBlocked,
+        isMuted: isMuted,
         onTap: onTap,
         onLongPress: onLongPress,
         onManage: onManage,

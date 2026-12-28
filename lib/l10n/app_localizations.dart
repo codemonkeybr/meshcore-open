@@ -18079,6 +18079,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{used} / {max} · {packets, plural, =1{1 packet} other{{packets} packets}}'**
   String chat_byteCountPackets(int used, int max, int packets);
+
+  /// No description provided for @block_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Block contact'**
+  String get block_action;
+
+  /// No description provided for @block_block.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get block_block;
+
+  /// No description provided for @block_unblock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get block_unblock;
+
+  /// No description provided for @block_unblockContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock contact'**
+  String get block_unblockContact;
+
+  /// No description provided for @block_confirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {name}?'**
+  String block_confirmTitle(String name);
+
+  /// No description provided for @block_confirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct messages from {name} will be discarded and can\'t be recovered later. A message filter rule hides messages sent under this name in channels.'**
+  String block_confirmBody(String name);
+
+  /// No description provided for @block_snackBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} blocked'**
+  String block_snackBlocked(String name);
+
+  /// No description provided for @block_snackUnblocked.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} unblocked'**
+  String block_snackUnblocked(String name);
+
+  /// No description provided for @block_bannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You blocked {name}'**
+  String block_bannerTitle(String name);
+
+  /// No description provided for @block_bannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'New messages are discarded'**
+  String get block_bannerBody;
+
+  /// No description provided for @block_settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked contacts'**
+  String get block_settingsTitle;
+
+  /// No description provided for @block_settingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard direct messages from specific contacts'**
+  String get block_settingsSubtitle;
+
+  /// No description provided for @block_settingsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No blocked contacts'**
+  String get block_settingsEmpty;
+
+  /// No description provided for @block_settingsKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Key {prefix}'**
+  String block_settingsKey(String prefix);
+
+  /// No description provided for @mute_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute contact'**
+  String get mute_action;
+
+  /// No description provided for @mute_unmuteContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute contact'**
+  String get mute_unmuteContact;
+
+  /// No description provided for @mute_unmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get mute_unmute;
+
+  /// No description provided for @mute_actionNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute {name}'**
+  String mute_actionNamed(String name);
+
+  /// No description provided for @mute_unmuteNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute {name}'**
+  String mute_unmuteNamed(String name);
+
+  /// No description provided for @mute_snackMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} muted'**
+  String mute_snackMuted(String name);
+
+  /// No description provided for @mute_snackUnmuted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} unmuted'**
+  String mute_snackUnmuted(String name);
+
+  /// No description provided for @mute_settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted contacts'**
+  String get mute_settingsTitle;
+
+  /// No description provided for @mute_settingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages arrive without a notification'**
+  String get mute_settingsSubtitle;
+
+  /// No description provided for @mute_settingsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No muted contacts'**
+  String get mute_settingsEmpty;
+
+  /// No description provided for @mute_settingsByName.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted by name in channels'**
+  String get mute_settingsByName;
 }
 
 class _AppLocalizationsDelegate

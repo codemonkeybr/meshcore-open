@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../connector/meshcore_connector.dart';
 import '../connector/meshcore_protocol.dart';
+import '../helpers/block_mute_contact.dart';
 import '../helpers/snack_bar_builder.dart';
 import '../l10n/contact_localization.dart';
 import '../l10n/l10n.dart';
@@ -15,6 +16,7 @@ import '../screens/chat_screen.dart';
 import '../screens/map_screen.dart';
 import '../screens/path_trace_map.dart';
 import '../screens/telemetry_screen.dart';
+import '../services/app_settings_service.dart';
 import '../theme/mesh_theme.dart';
 import '../utils/app_logger.dart';
 import '../utils/radio_guard.dart';
@@ -34,6 +36,8 @@ enum ContactActionId {
   favorite,
   copy,
   shareByAdvert,
+  mute,
+  block,
   remove,
 }
 
@@ -56,9 +60,9 @@ class ContactAction {
     required this.needsRadio,
     required this.enabled,
     required this.iconColor,
+    required this.destructive,
     required FutureOr<void> Function(BuildContext context) onRun,
-  }) : _onRun = onRun,
-       destructive = id == ContactActionId.remove;
+  }) : _onRun = onRun;
 
   /// [context] must outlive the menu or sheet the action was picked from.
   void run(BuildContext context) {
@@ -79,6 +83,9 @@ List<ContactAction> contactActions(
 }) {
   final l10n = context.l10n;
   final connector = context.read<MeshCoreConnector>();
+  final settings = context.read<AppSettingsService>();
+  final muted = settings.isContactMuted(contact.publicKeyHex);
+  final blocked = settings.isContactBlocked(contact.publicKeyHex);
   final offline = isRadioReadOnly(connector);
   final isRepeater = contact.type == advTypeRepeater;
   final isRoom = contact.type == advTypeRoom;
@@ -93,6 +100,7 @@ List<ContactAction> contactActions(
     String label,
     FutureOr<void> Function(BuildContext context) onRun, {
     bool needsRadio = true,
+    bool destructive = false,
     Color? iconColor,
   }) => ContactAction._(
     id: id,
@@ -101,6 +109,7 @@ List<ContactAction> contactActions(
     needsRadio: needsRadio,
     enabled: !needsRadio || !offline,
     iconColor: iconColor,
+    destructive: destructive,
     onRun: onRun,
   );
 
@@ -203,6 +212,27 @@ List<ContactAction> contactActions(
         l10n.contacts_ShareContactZeroHop,
         (context) => _shareByAdvert(context, contact),
       ),
+      if (contact.type == advTypeChat) ...[
+        action(
+          ContactActionId.mute,
+          muted
+              ? Icons.notifications_active_outlined
+              : Icons.notifications_off_outlined,
+          muted ? l10n.mute_unmuteContact : l10n.mute_action,
+          (context) => setContactMuted(context, contact, !muted),
+          needsRadio: false,
+        ),
+        action(
+          ContactActionId.block,
+          blocked ? Icons.check_circle_outline : Icons.block,
+          blocked ? l10n.block_unblockContact : l10n.block_action,
+          (context) => blocked
+              ? unblockContact(context, contact)
+              : confirmBlockContact(context, contact),
+          needsRadio: false,
+          destructive: !blocked,
+        ),
+      ],
       action(
         ContactActionId.remove,
         Icons.person_remove,
@@ -213,6 +243,7 @@ List<ContactAction> contactActions(
           contact,
           onRemoved: onRemoved,
         ),
+        destructive: true,
       ),
     ],
   ];

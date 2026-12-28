@@ -11116,4 +11116,100 @@ class AppLocalizationsNl extends AppLocalizations {
     );
     return '$used / $max · $_temp0';
   }
+
+  @override
+  String get block_action => 'Block contact';
+
+  @override
+  String get block_block => 'Block';
+
+  @override
+  String get block_unblock => 'Unblock';
+
+  @override
+  String get block_unblockContact => 'Unblock contact';
+
+  @override
+  String block_confirmTitle(String name) {
+    return 'Block $name?';
+  }
+
+  @override
+  String block_confirmBody(String name) {
+    return 'Direct messages from $name will be discarded and can\'t be recovered later. A message filter rule hides messages sent under this name in channels.';
+  }
+
+  @override
+  String block_snackBlocked(String name) {
+    return '$name blocked';
+  }
+
+  @override
+  String block_snackUnblocked(String name) {
+    return '$name unblocked';
+  }
+
+  @override
+  String block_bannerTitle(String name) {
+    return 'You blocked $name';
+  }
+
+  @override
+  String get block_bannerBody => 'New messages are discarded';
+
+  @override
+  String get block_settingsTitle => 'Blocked contacts';
+
+  @override
+  String get block_settingsSubtitle =>
+      'Discard direct messages from specific contacts';
+
+  @override
+  String get block_settingsEmpty => 'No blocked contacts';
+
+  @override
+  String block_settingsKey(String prefix) {
+    return 'Key $prefix';
+  }
+
+  @override
+  String get mute_action => 'Mute contact';
+
+  @override
+  String get mute_unmuteContact => 'Unmute contact';
+
+  @override
+  String get mute_unmute => 'Unmute';
+
+  @override
+  String mute_actionNamed(String name) {
+    return 'Mute $name';
+  }
+
+  @override
+  String mute_unmuteNamed(String name) {
+    return 'Unmute $name';
+  }
+
+  @override
+  String mute_snackMuted(String name) {
+    return '$name muted';
+  }
+
+  @override
+  String mute_snackUnmuted(String name) {
+    return '$name unmuted';
+  }
+
+  @override
+  String get mute_settingsTitle => 'Muted contacts';
+
+  @override
+  String get mute_settingsSubtitle => 'Messages arrive without a notification';
+
+  @override
+  String get mute_settingsEmpty => 'No muted contacts';
+
+  @override
+  String get mute_settingsByName => 'Muted by name in channels';
 }

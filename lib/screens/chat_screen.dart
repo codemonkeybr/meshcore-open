@@ -14,6 +14,7 @@ import '../utils/radio_guard.dart';
 import '../connector/meshcore_connector.dart';
 import '../connector/meshcore_protocol.dart';
 import '../helpers/ack_text.dart';
+import '../helpers/block_mute_contact.dart';
 import '../helpers/chat_jump.dart';
 import '../helpers/hashtag_channel_join.dart';
 import '../helpers/cyr2lat.dart';
@@ -693,7 +694,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                         chatKey: ChatBackgroundService.contactKey(
                           widget.contact,
                         ),
-                        footer: _buildInputBar(connector),
+                        footer:
+                            context.select<AppSettingsService, bool>(
+                              (s) => s.isContactBlocked(
+                                widget.contact.publicKeyHex,
+                              ),
+                            )
+                            ? _buildBlockedBar(connector)
+                            : _buildInputBar(connector),
                         child: Stack(
                           children: [
                             messages.isEmpty
@@ -947,6 +955,29 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         ),
         onDismiss: _cancelReply,
         dismissTooltip: context.l10n.chat_cancelReply,
+      ),
+    );
+  }
+
+  /// Stands in for the composer while the contact is blocked.
+  Widget _buildBlockedBar(MeshCoreConnector connector) {
+    final contact = _resolveContact(connector);
+    return Material(
+      color: Theme.of(context).colorScheme.surface,
+      child: SafeArea(
+        top: false,
+        child: ListTile(
+          leading: Icon(
+            Icons.block,
+            color: Theme.of(context).colorScheme.error,
+          ),
+          title: Text(context.l10n.block_bannerTitle(contact.name)),
+          subtitle: Text(context.l10n.block_bannerBody),
+          trailing: OutlinedButton(
+            onPressed: () => unblockContact(context, contact),
+            child: Text(context.l10n.block_unblock),
+          ),
+        ),
       ),
     );
   }
